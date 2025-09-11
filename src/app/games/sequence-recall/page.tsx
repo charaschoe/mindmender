@@ -2,16 +2,22 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createDailyRandom } from "@/lib/prng";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import { saveScore } from "@/lib/scoring";
+import GlassCard from "@/components/GlassCard";
+
+export const dynamic = "force-dynamic";
 
 const colors = ["#EF4444", "#10B981", "#3B82F6", "#F59E0B"]; // red, green, blue, yellow
 
 export default function SequenceRecallPage() {
-	const supabase = getBrowserSupabase();
+	const supabase = useMemo(() => getBrowserSupabase(), []);
 	const [userId, setUserId] = useState<string | null>(null);
 	useEffect(() => {
 		supabase.auth
 			.getUser()
-			.then(({ data }) => setUserId(data.user?.id ?? null));
+			.then((res: { data: { user: { id: string } | null } }) =>
+				setUserId(res.data.user?.id ?? null)
+			);
 	}, [supabase]);
 	const rand = useMemo(() => createDailyRandom(userId), [userId]);
 
@@ -75,36 +81,74 @@ export default function SequenceRecallPage() {
 				setInputIndex(0);
 			}
 		} else {
+			// Save score when game ends
+			saveScore({
+				gameType: "sequence-recall",
+				score: level - 1, // Score is the level reached
+				level: level - 1,
+				timestamp: new Date().toISOString(),
+				userId: userId || undefined,
+			});
 			setMessage("Incorrect. Good try! Come back tomorrow.");
 			setIsShowing(true);
 		}
 	}
 
 	return (
-		<main className="max-w-xl mx-auto p-6 space-y-4">
-			<header className="flex items-center justify-between">
-				<h1 className="text-2xl font-semibold">Sequence Recall</h1>
-				<a className="underline" href="/dashboard">
-					Back
-				</a>
-			</header>
-			<p className="text-sm text-gray-600">Level: {level}</p>
-			<p>{message}</p>
-			<div className="grid grid-cols-2 gap-4">
-				{colors.map((c, idx) => (
-					<button
-						key={idx}
-						onClick={() => press(idx)}
-						className="aspect-square rounded-lg"
-						style={{
-							backgroundColor: c,
-							opacity: active === idx ? 1 : 0.6,
-							outline: active === idx ? "4px solid #111" : "none",
-						}}
-						aria-label={`Color ${idx + 1}`}
-					/>
-				))}
-			</div>
-		</main>
+		<div className="min-h-screen p-6">
+			<GlassCard className="max-w-2xl mx-auto p-6">
+				<header className="flex items-center justify-between mb-6">
+					<h1 className="text-3xl font-bold text-white">
+						Sequence Recall
+					</h1>
+					<a
+						href="/dashboard"
+						className="px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30 transition-colors"
+					>
+						← Back to Dashboard
+					</a>
+				</header>
+
+				<div className="flex items-center justify-between mb-6">
+					<p className="text-white/70">
+						Level:{" "}
+						<span className="text-white font-semibold">
+							{level}
+						</span>
+					</p>
+					<p className="text-white/70">
+						Score:{" "}
+						<span className="text-white font-semibold">
+							{level - 1}
+						</span>
+					</p>
+				</div>
+
+				<div className="text-center mb-6">
+					<p className="text-white text-lg">{message}</p>
+				</div>
+
+				<div className="grid grid-cols-2 gap-6">
+					{colors.map((c, idx) => (
+						<button
+							key={idx}
+							onClick={() => press(idx)}
+							className="aspect-square rounded-2xl transition-all duration-300 hover:scale-105 shadow-lg"
+							style={{
+								backgroundColor: c,
+								opacity: active === idx ? 1 : 0.7,
+								outline:
+									active === idx ? "4px solid #fff" : "none",
+								boxShadow:
+									active === idx
+										? "0 0 20px rgba(255,255,255,0.5)"
+										: "0 4px 15px rgba(0,0,0,0.2)",
+							}}
+							aria-label={`Color ${idx + 1}`}
+						/>
+					))}
+				</div>
+			</GlassCard>
+		</div>
 	);
 }

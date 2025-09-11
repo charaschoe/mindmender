@@ -1,10 +1,13 @@
 "use client";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import GlassCard from "@/components/GlassCard";
+
+export const dynamic = "force-dynamic";
 
 export default function SignUpPage() {
-	const supabase = getBrowserSupabase();
+	const supabase = useMemo(() => getBrowserSupabase(), []);
 	const router = useRouter();
 	const [email, setEmail] = useState("");
 	const [password, setPassword] = useState("");
@@ -26,41 +29,62 @@ export default function SignUpPage() {
 
 	return (
 		<div className="min-h-screen flex items-center justify-center p-6">
-			<form onSubmit={handleSubmit} className="w-full max-w-sm space-y-4">
-				<h1 className="text-2xl font-semibold text-center">
-					Create account
-				</h1>
-				<input
-					type="email"
-					className="w-full border rounded px-3 py-2"
-					placeholder="Email"
-					value={email}
-					onChange={(e) => setEmail(e.target.value)}
-					required
-				/>
-				<input
-					type="password"
-					className="w-full border rounded px-3 py-2"
-					placeholder="Password"
-					value={password}
-					onChange={(e) => setPassword(e.target.value)}
-					required
-				/>
-				{error && <p className="text-red-600 text-sm">{error}</p>}
-				<button
-					type="submit"
-					className="w-full bg-black text-white rounded px-4 py-2 disabled:opacity-50"
-					disabled={loading}
-				>
-					{loading ? "Creating..." : "Sign Up"}
-				</button>
-				<p className="text-center text-sm">
-					Have an account?{" "}
-					<a href="/signin" className="underline">
-						Sign in
-					</a>
-				</p>
-			</form>
+			<GlassCard className="w-full max-w-md p-8">
+				<form onSubmit={handleSubmit} className="space-y-6">
+					<div className="text-center">
+						<div className="text-4xl mb-4">🚀</div>
+						<h1 className="text-3xl font-bold text-white mb-2">
+							Join MindMender
+						</h1>
+						<p className="text-white/70">
+							Start your brain training journey today
+						</p>
+					</div>
+
+					<div className="space-y-4">
+						<input
+							type="email"
+							className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
+							placeholder="Email"
+							value={email}
+							onChange={(e) => setEmail(e.target.value)}
+							required
+						/>
+						<input
+							type="password"
+							className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
+							placeholder="Password"
+							value={password}
+							onChange={(e) => setPassword(e.target.value)}
+							required
+						/>
+					</div>
+
+					{error && (
+						<div className="p-3 bg-red-500/20 border border-red-500/30 rounded-xl">
+							<p className="text-red-300 text-sm">{error}</p>
+						</div>
+					)}
+
+					<button
+						type="submit"
+						className="w-full bg-white/20 text-white rounded-xl px-4 py-3 font-semibold hover:bg-white/30 transition-colors disabled:opacity-50"
+						disabled={loading}
+					>
+						{loading ? "Creating..." : "Sign Up"}
+					</button>
+
+					<p className="text-center text-white/70">
+						Have an account?{" "}
+						<a
+							href="/signin"
+							className="text-white hover:underline"
+						>
+							Sign in
+						</a>
+					</p>
+				</form>
+			</GlassCard>
 		</div>
 	);
 }

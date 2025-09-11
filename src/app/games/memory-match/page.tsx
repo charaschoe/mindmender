@@ -2,6 +2,10 @@
 import { useEffect, useMemo, useState } from "react";
 import { createDailyRandom, shuffleInPlace } from "@/lib/prng";
 import { getBrowserSupabase } from "@/lib/supabase/client";
+import { saveScore } from "@/lib/scoring";
+import GlassCard from "@/components/GlassCard";
+
+export const dynamic = "force-dynamic";
 
 type Card = { id: number; symbol: string; flipped: boolean; matched: boolean };
 
@@ -21,12 +25,14 @@ const symbols = [
 ]; // friendly, high-contrast emojis
 
 export default function MemoryMatchPage() {
-	const supabase = getBrowserSupabase();
+	const supabase = useMemo(() => getBrowserSupabase(), []);
 	const [userId, setUserId] = useState<string | null>(null);
 	useEffect(() => {
 		supabase.auth
 			.getUser()
-			.then(({ data }) => setUserId(data.user?.id ?? null));
+			.then((res: { data: { user: { id: string } | null } }) =>
+				setUserId(res.data.user?.id ?? null)
+			);
 	}, [supabase]);
 
 	const rand = useMemo(() => createDailyRandom(userId), [userId]);
@@ -101,40 +107,92 @@ export default function MemoryMatchPage() {
 
 	const allMatched = cards.every((c) => c.matched);
 
+	// Save score when game is completed
+	useEffect(() => {
+		if (allMatched && moves > 0) {
+			saveScore({
+				gameType: "memory-match",
+				score: 16 - moves, // Higher score for fewer moves
+				moves: moves,
+				timestamp: new Date().toISOString(),
+				userId: userId || undefined,
+			});
+		}
+	}, [allMatched, moves, userId]);
+
 	return (
-		<main className="max-w-xl mx-auto p-6 space-y-4">
-			<header className="flex items-center justify-between">
-				<h1 className="text-2xl font-semibold">Memory Match</h1>
-				<a className="underline" href="/dashboard">
-					Back
-				</a>
-			</header>
-			<p className="text-sm text-gray-600">Moves: {moves}</p>
-			<div className="grid grid-cols-4 gap-3">
-				{cards.map((card, i) => (
-					<button
-						key={card.id}
-						onClick={() => onFlip(i)}
-						className={`aspect-square border rounded text-3xl flex items-center justify-center select-none ${
-							card.flipped || card.matched
-								? "bg-white"
-								: "bg-gray-100"
-						}`}
-						aria-label={
-							card.flipped || card.matched
-								? card.symbol
-								: "Hidden card"
-						}
+		<div className="min-h-screen p-6">
+			<GlassCard className="max-w-4xl mx-auto p-6">
+				<header className="flex items-center justify-between mb-6">
+					<h1 className="text-3xl font-bold text-white">
+						Memory Match
+					</h1>
+					<a
+						href="/dashboard"
+						className="px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30 transition-colors"
 					>
-						{card.flipped || card.matched ? card.symbol : ""}
-					</button>
-				))}
-			</div>
-			{allMatched && (
-				<div className="p-4 border rounded bg-green-50">
-					Great job! Come back tomorrow for a new layout.
+						← Back to Dashboard
+					</a>
+				</header>
+
+				<div className="flex items-center justify-between mb-6">
+					<p className="text-white/70">
+						Moves:{" "}
+						<span className="text-white font-semibold">
+							{moves}
+						</span>
+					</p>
+					<p className="text-white/70">
+						Score:{" "}
+						<span className="text-white font-semibold">
+							{Math.max(0, 16 - moves)}
+						</span>
+					</p>
 				</div>
-			)}
-		</main>
+
+				<div className="grid grid-cols-4 gap-4 mb-6">
+					{cards.map((card, i) => (
+						<button
+							key={card.id}
+							onClick={() => onFlip(i)}
+							className={`
+								aspect-square rounded-xl text-4xl flex items-center justify-center select-none
+								transition-all duration-300 hover:scale-105
+								${
+									card.flipped || card.matched
+										? "bg-white/90 shadow-lg"
+										: "bg-white/20 hover:bg-white/30"
+								}
+							`}
+							aria-label={
+								card.flipped || card.matched
+									? card.symbol
+									: "Hidden card"
+							}
+						>
+							{card.flipped || card.matched ? card.symbol : ""}
+						</button>
+					))}
+				</div>
+
+				{allMatched && (
+					<GlassCard className="p-6 bg-green-500/20 border-green-500/30">
+						<div className="text-center">
+							<div className="text-6xl mb-4">🎉</div>
+							<h2 className="text-2xl font-bold text-white mb-2">
+								Excellent Work!
+							</h2>
+							<p className="text-white/80 mb-4">
+								You completed the game in {moves} moves! Your
+								score: {16 - moves} points.
+							</p>
+							<p className="text-white/60 text-sm">
+								Come back tomorrow for a new layout.
+							</p>
+						</div>
+					</GlassCard>
+				)}
+			</GlassCard>
+		</div>
 	);
 }
