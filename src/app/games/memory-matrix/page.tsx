@@ -3,7 +3,11 @@ import { useEffect, useMemo, useState } from "react";
 import { createDailyRandom } from "@/lib/prng";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { saveScore } from "@/lib/scoring";
-import { getDifficultyState, updateDifficulty, getDifficultySettings } from "@/lib/adaptive-difficulty";
+import {
+	getDifficultyState,
+	updateDifficulty,
+	getDifficultySettings,
+} from "@/lib/adaptive-difficulty";
 import GlassCard from "@/components/GlassCard";
 
 export const dynamic = "force-dynamic";
@@ -20,9 +24,15 @@ export default function MemoryMatrixPage() {
 	}, [supabase]);
 	const rand = useMemo(() => createDailyRandom(userId), [userId]);
 
-	const [difficultyState, setDifficultyState] = useState(() => getDifficultyState("memory-matrix"));
-	const difficultySettings = useMemo(() =>
-		getDifficultySettings("memory-matrix", difficultyState.currentDifficulty),
+	const [difficultyState, setDifficultyState] = useState(() =>
+		getDifficultyState("memory-matrix")
+	);
+	const difficultySettings = useMemo(
+		() =>
+			getDifficultySettings(
+				"memory-matrix",
+				difficultyState.currentDifficulty
+			),
 		[difficultyState.currentDifficulty]
 	);
 
@@ -41,7 +51,10 @@ export default function MemoryMatrixPage() {
 
 	const generateNewSequence = () => {
 		const totalCells = gridSize * gridSize;
-		const sequenceLength = Math.min(difficultySettings.sequenceLength || level + 2, totalCells);
+		const sequenceLength = Math.min(
+			difficultySettings.sequenceLength || level + 2,
+			totalCells
+		);
 		const newSequence: number[] = [];
 		const used = new Set<number>();
 
@@ -93,7 +106,9 @@ export default function MemoryMatrixPage() {
 		if (cellIndex !== sequence[expectedIndex]) {
 			// Wrong cell clicked
 			setGameOver(true);
-			setMessage(`Incorrect! You reached level ${level}. Try again tomorrow!`);
+			setMessage(
+				`Incorrect! You reached level ${level}. Try again tomorrow!`
+			);
 
 			// Update adaptive difficulty
 			const performance = {
@@ -147,7 +162,9 @@ export default function MemoryMatrixPage() {
 		for (let i = 0; i < gridSize * gridSize; i++) {
 			const isActive = activeCell === i;
 			const isUserSelected = userSequence.includes(i);
-			const isCorrect = sequence.slice(0, userSequence.length).includes(i);
+			const isCorrect = sequence
+				.slice(0, userSequence.length)
+				.includes(i);
 
 			cells.push(
 				<button
@@ -155,10 +172,14 @@ export default function MemoryMatrixPage() {
 					onClick={() => handleCellClick(i)}
 					className={`
 						w-16 h-16 border-2 rounded-lg transition-all duration-200
-						${isActive ? 'bg-blue-400 border-blue-300 shadow-lg' :
-						  isUserSelected ?
-							(isCorrect ? 'bg-green-400 border-green-300' : 'bg-red-400 border-red-300') :
-							'bg-white/10 border-white/20 hover:bg-white/20'
+						${
+							isActive
+								? "bg-blue-400 border-blue-300 shadow-lg"
+								: isUserSelected
+								? isCorrect
+									? "bg-green-400 border-green-300"
+									: "bg-red-400 border-red-300"
+								: "bg-white/10 border-white/20 hover:bg-white/20"
 						}
 						disabled:opacity-50
 					`}
@@ -173,21 +194,31 @@ export default function MemoryMatrixPage() {
 		<div className="min-h-screen p-6">
 			<GlassCard className="max-w-2xl mx-auto p-6">
 				<header className="text-center mb-6">
-					<h1 className="text-3xl font-bold text-white mb-2">Memory Matrix</h1>
+					<h1 className="text-3xl font-bold text-white mb-2">
+						Memory Matrix
+					</h1>
 					<p className="text-white/80">Level {level}</p>
-					<p className="text-white/60">Difficulty: {difficultyState.currentDifficulty}</p>
+					<p className="text-white/60">
+						Difficulty: {difficultyState.currentDifficulty}
+					</p>
 					<p className="text-white/60 mt-2">{message}</p>
 				</header>
 
 				<div className="flex justify-center mb-6">
-					<div className="grid gap-2" style={{ gridTemplateColumns: `repeat(${gridSize}, 1fr)` }}>
+					<div
+						className="grid gap-2"
+						style={{
+							gridTemplateColumns: `repeat(${gridSize}, 1fr)`,
+						}}
+					>
 						{renderGrid()}
 					</div>
 				</div>
 
 				<div className="text-center">
 					<p className="text-white/60 text-sm">
-						Watch the pattern, then click the cells in the same order
+						Watch the pattern, then click the cells in the same
+						order
 					</p>
 					{gameOver && (
 						<button

@@ -1,6 +1,17 @@
 // Local storage based scoring system with optional Supabase sync
 export interface GameScore {
-	gameType: "memory-match" | "sequence-recall" | "attention-grid" | "memory-matrix" | "simon-game" | "n-back" | "matching-pairs" | "word-search" | "math-challenge" | "sudoku" | "crossword";
+	gameType:
+		| "memory-match"
+		| "sequence-recall"
+		| "attention-grid"
+		| "memory-matrix"
+		| "simon-game"
+		| "n-back"
+		| "matching-pairs"
+		| "word-search"
+		| "math-challenge"
+		| "sudoku"
+		| "crossword";
 	score: number;
 	level?: number;
 	moves?: number;
@@ -35,15 +46,27 @@ export function calculateXP(score: GameScore): number {
 	let baseXP = score.score;
 
 	// Difficulty multiplier
-	const difficultyMultiplier = score.difficulty === "easy" ? 1 : score.difficulty === "medium" ? 1.5 : 2;
+	const difficultyMultiplier =
+		score.difficulty === "easy"
+			? 1
+			: score.difficulty === "medium"
+			? 1.5
+			: 2;
 
 	// Accuracy bonus
-	const accuracyBonus = score.accuracy ? (score.accuracy / 100) * baseXP * 0.5 : 0;
+	const accuracyBonus = score.accuracy
+		? (score.accuracy / 100) * baseXP * 0.5
+		: 0;
 
 	// Time bonus for timed games
-	const timeBonus = score.timeElapsed && score.timeElapsed < 60 ? (60 - score.timeElapsed) * 2 : 0;
+	const timeBonus =
+		score.timeElapsed && score.timeElapsed < 60
+			? (60 - score.timeElapsed) * 2
+			: 0;
 
-	return Math.round((baseXP + accuracyBonus + timeBonus) * difficultyMultiplier);
+	return Math.round(
+		(baseXP + accuracyBonus + timeBonus) * difficultyMultiplier
+	);
 }
 
 export function getLevelFromXP(totalXP: number): number {
@@ -68,7 +91,10 @@ export function getXPForNextLevel(currentLevel: number): number {
 	return xpRequired;
 }
 
-export function getLevelProgress(currentXP: number, currentLevel: number): { currentLevelXP: number; nextLevelXP: number; progressPercent: number } {
+export function getLevelProgress(
+	currentXP: number,
+	currentLevel: number
+): { currentLevelXP: number; nextLevelXP: number; progressPercent: number } {
 	let totalXPForCurrentLevel = 0;
 	let xpRequired = 100;
 
@@ -233,65 +259,95 @@ function checkAchievements(stats: UserStats): void {
 	const scores = getScores();
 
 	// Sudoku achievements
-	const sudokuGames = scores.filter(s => s.gameType === "sudoku");
+	const sudokuGames = scores.filter((s) => s.gameType === "sudoku");
 	if (sudokuGames.length >= 10 && !achievements.includes("sudoku-master")) {
 		newAchievements.push("sudoku-master");
 	}
-	if (sudokuGames.some(s => s.difficulty === "hard" && s.score > 200) && !achievements.includes("sudoku-hard")) {
+	if (
+		sudokuGames.some((s) => s.difficulty === "hard" && s.score > 200) &&
+		!achievements.includes("sudoku-hard")
+	) {
 		newAchievements.push("sudoku-hard");
 	}
 
 	// Simon Game achievements
-	const simonGames = scores.filter(s => s.gameType === "simon-game");
+	const simonGames = scores.filter((s) => s.gameType === "simon-game");
 	if (simonGames.length >= 10 && !achievements.includes("simon-master")) {
 		newAchievements.push("simon-master");
 	}
-	if (simonGames.some(s => s.score >= 15) && !achievements.includes("simon-15")) {
+	if (
+		simonGames.some((s) => s.score >= 15) &&
+		!achievements.includes("simon-15")
+	) {
 		newAchievements.push("simon-15");
 	}
 
 	// Word Search achievements
-	const wordSearchGames = scores.filter(s => s.gameType === "word-search");
-	if (wordSearchGames.length >= 10 && !achievements.includes("word-search-master")) {
+	const wordSearchGames = scores.filter((s) => s.gameType === "word-search");
+	if (
+		wordSearchGames.length >= 10 &&
+		!achievements.includes("word-search-master")
+	) {
 		newAchievements.push("word-search-master");
 	}
-	if (wordSearchGames.some(s => s.timeElapsed && s.timeElapsed < 120) && !achievements.includes("word-search-speed")) {
+	if (
+		wordSearchGames.some((s) => s.timeElapsed && s.timeElapsed < 120) &&
+		!achievements.includes("word-search-speed")
+	) {
 		newAchievements.push("word-search-speed");
 	}
 
 	// Math Challenge achievements
-	const mathGames = scores.filter(s => s.gameType === "math-challenge");
+	const mathGames = scores.filter((s) => s.gameType === "math-challenge");
 	if (mathGames.length >= 10 && !achievements.includes("math-master")) {
 		newAchievements.push("math-master");
 	}
-	if (mathGames.some(s => s.accuracy === 100) && !achievements.includes("math-perfect")) {
+	if (
+		mathGames.some((s) => s.accuracy === 100) &&
+		!achievements.includes("math-perfect")
+	) {
 		newAchievements.push("math-perfect");
 	}
 
 	// N-back achievements
-	const nBackGames = scores.filter(s => s.gameType === "n-back");
+	const nBackGames = scores.filter((s) => s.gameType === "n-back");
 	if (nBackGames.length >= 10 && !achievements.includes("n-back-master")) {
 		newAchievements.push("n-back-master");
 	}
-	if (nBackGames.some(s => s.score >= 80) && !achievements.includes("n-back-expert")) {
+	if (
+		nBackGames.some((s) => s.score >= 80) &&
+		!achievements.includes("n-back-expert")
+	) {
 		newAchievements.push("n-back-expert");
 	}
 
 	// Crossword achievements
-	const crosswordGames = scores.filter(s => s.gameType === "crossword");
-	if (crosswordGames.length >= 10 && !achievements.includes("crossword-master")) {
+	const crosswordGames = scores.filter((s) => s.gameType === "crossword");
+	if (
+		crosswordGames.length >= 10 &&
+		!achievements.includes("crossword-master")
+	) {
 		newAchievements.push("crossword-master");
 	}
-	if (crosswordGames.some(s => s.difficulty === "hard") && !achievements.includes("crossword-hard")) {
+	if (
+		crosswordGames.some((s) => s.difficulty === "hard") &&
+		!achievements.includes("crossword-hard")
+	) {
 		newAchievements.push("crossword-hard");
 	}
 
 	// Matching Pairs achievements
-	const matchingGames = scores.filter(s => s.gameType === "matching-pairs");
-	if (matchingGames.length >= 10 && !achievements.includes("matching-master")) {
+	const matchingGames = scores.filter((s) => s.gameType === "matching-pairs");
+	if (
+		matchingGames.length >= 10 &&
+		!achievements.includes("matching-master")
+	) {
 		newAchievements.push("matching-master");
 	}
-	if (matchingGames.some(s => s.moves && s.moves <= 20) && !achievements.includes("matching-speed")) {
+	if (
+		matchingGames.some((s) => s.moves && s.moves <= 20) &&
+		!achievements.includes("matching-speed")
+	) {
 		newAchievements.push("matching-speed");
 	}
 
@@ -504,36 +560,61 @@ export function getDetailedStats() {
 	const stats = getUserStats();
 
 	// Group scores by game type
-	const gameStats: Record<string, {
-		totalGames: number;
-		averageScore: number;
-		bestScore: number;
-		totalTime: number;
-		averageTime: number;
-		recentScores: number[];
-		scoreImprovement: number;
-		timeImprovement: number;
-	}> = {};
+	const gameStats: Record<
+		string,
+		{
+			totalGames: number;
+			averageScore: number;
+			bestScore: number;
+			totalTime: number;
+			averageTime: number;
+			recentScores: number[];
+			scoreImprovement: number;
+			timeImprovement: number;
+		}
+	> = {};
 
-	const gameTypes = ["memory-match", "sequence-recall", "attention-grid", "memory-matrix", "simon-game", "n-back", "matching-pairs", "word-search", "math-challenge", "sudoku", "crossword"];
+	const gameTypes = [
+		"memory-match",
+		"sequence-recall",
+		"attention-grid",
+		"memory-matrix",
+		"simon-game",
+		"n-back",
+		"matching-pairs",
+		"word-search",
+		"math-challenge",
+		"sudoku",
+		"crossword",
+	];
 
-	gameTypes.forEach(gameType => {
-		const gameScores = scores.filter(s => s.gameType === gameType);
+	gameTypes.forEach((gameType) => {
+		const gameScores = scores.filter((s) => s.gameType === gameType);
 		if (gameScores.length === 0) return;
 
 		const totalScore = gameScores.reduce((sum, s) => sum + s.score, 0);
 		const averageScore = Math.round(totalScore / gameScores.length);
-		const bestScore = Math.max(...gameScores.map(s => s.score));
+		const bestScore = Math.max(...gameScores.map((s) => s.score));
 
-		const scoresWithTime = gameScores.filter(s => s.timeElapsed);
-		const totalTime = scoresWithTime.reduce((sum, s) => sum + (s.timeElapsed || 0), 0);
-		const averageTime = scoresWithTime.length > 0 ? Math.round(totalTime / scoresWithTime.length) : 0;
+		const scoresWithTime = gameScores.filter((s) => s.timeElapsed);
+		const totalTime = scoresWithTime.reduce(
+			(sum, s) => sum + (s.timeElapsed || 0),
+			0
+		);
+		const averageTime =
+			scoresWithTime.length > 0
+				? Math.round(totalTime / scoresWithTime.length)
+				: 0;
 
 		// Get recent scores (last 10 games)
 		const recentScores = gameScores
-			.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+			.sort(
+				(a, b) =>
+					new Date(b.timestamp).getTime() -
+					new Date(a.timestamp).getTime()
+			)
 			.slice(0, 10)
-			.map(s => s.score);
+			.map((s) => s.score);
 
 		// Calculate improvement (compare first half vs second half of games)
 		let scoreImprovement = 0;
@@ -543,14 +624,30 @@ export function getDetailedStats() {
 			const firstHalf = gameScores.slice(0, midPoint);
 			const secondHalf = gameScores.slice(midPoint);
 
-			const firstHalfAvg = firstHalf.reduce((sum, s) => sum + s.score, 0) / firstHalf.length;
-			const secondHalfAvg = secondHalf.reduce((sum, s) => sum + s.score, 0) / secondHalf.length;
-			scoreImprovement = Math.round(((secondHalfAvg - firstHalfAvg) / firstHalfAvg) * 100);
+			const firstHalfAvg =
+				firstHalf.reduce((sum, s) => sum + s.score, 0) /
+				firstHalf.length;
+			const secondHalfAvg =
+				secondHalf.reduce((sum, s) => sum + s.score, 0) /
+				secondHalf.length;
+			scoreImprovement = Math.round(
+				((secondHalfAvg - firstHalfAvg) / firstHalfAvg) * 100
+			);
 
-			const firstHalfTime = firstHalf.filter(s => s.timeElapsed).reduce((sum, s) => sum + (s.timeElapsed || 0), 0) / firstHalf.filter(s => s.timeElapsed).length;
-			const secondHalfTime = secondHalf.filter(s => s.timeElapsed).reduce((sum, s) => sum + (s.timeElapsed || 0), 0) / secondHalf.filter(s => s.timeElapsed).length;
+			const firstHalfTime =
+				firstHalf
+					.filter((s) => s.timeElapsed)
+					.reduce((sum, s) => sum + (s.timeElapsed || 0), 0) /
+				firstHalf.filter((s) => s.timeElapsed).length;
+			const secondHalfTime =
+				secondHalf
+					.filter((s) => s.timeElapsed)
+					.reduce((sum, s) => sum + (s.timeElapsed || 0), 0) /
+				secondHalf.filter((s) => s.timeElapsed).length;
 			if (firstHalfTime > 0 && secondHalfTime > 0) {
-				timeImprovement = Math.round(((firstHalfTime - secondHalfTime) / firstHalfTime) * 100);
+				timeImprovement = Math.round(
+					((firstHalfTime - secondHalfTime) / firstHalfTime) * 100
+				);
 			}
 		}
 
@@ -570,7 +667,11 @@ export function getDetailedStats() {
 		overall: stats,
 		games: gameStats,
 		recentActivity: scores
-			.sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime())
+			.sort(
+				(a, b) =>
+					new Date(b.timestamp).getTime() -
+					new Date(a.timestamp).getTime()
+			)
 			.slice(0, 20),
 	};
 }
@@ -580,20 +681,31 @@ export function getWeeklyProgress() {
 	const now = new Date();
 	const weekAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
 
-	const weeklyScores = scores.filter(s => new Date(s.timestamp) >= weekAgo);
+	const weeklyScores = scores.filter((s) => new Date(s.timestamp) >= weekAgo);
 
 	// Group by day
-	const dailyStats: Record<string, { games: number; totalScore: number; averageScore: number }> = {};
+	const dailyStats: Record<
+		string,
+		{ games: number; totalScore: number; averageScore: number }
+	> = {};
 
 	for (let i = 0; i < 7; i++) {
 		const date = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
-		const dateStr = date.toISOString().split('T')[0];
-		const dayScores = weeklyScores.filter(s => s.timestamp.startsWith(dateStr));
+		const dateStr = date.toISOString().split("T")[0];
+		const dayScores = weeklyScores.filter((s) =>
+			s.timestamp.startsWith(dateStr)
+		);
 
 		dailyStats[dateStr] = {
 			games: dayScores.length,
 			totalScore: dayScores.reduce((sum, s) => sum + s.score, 0),
-			averageScore: dayScores.length > 0 ? Math.round(dayScores.reduce((sum, s) => sum + s.score, 0) / dayScores.length) : 0,
+			averageScore:
+				dayScores.length > 0
+					? Math.round(
+							dayScores.reduce((sum, s) => sum + s.score, 0) /
+								dayScores.length
+					  )
+					: 0,
 		};
 	}
 
