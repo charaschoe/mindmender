@@ -3,6 +3,11 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { getUserStats, getAchievementData } from "@/lib/scoring";
+import {
+	trackComponentLoad,
+	trackPageNavigation,
+	monitorTimeToInteractive,
+} from "@/lib/performance";
 import Sidebar from "@/components/Sidebar";
 import GlassCard from "@/components/GlassCard";
 import GameCard from "@/components/GameCard";
@@ -16,16 +21,31 @@ export default function DashboardPage() {
 	const router = useRouter();
 
 	useEffect(() => {
+		// Track page navigation performance
+		const endNavigation = trackPageNavigation("dashboard");
+
+		// Monitor Time to Interactive
+		const cleanupTTI = monitorTimeToInteractive();
+
+		// Track component load
+		const endComponentLoad = trackComponentLoad("DashboardPage");
+
 		const supabase = getBrowserSupabase();
 		supabase.auth
 			.getUser()
 			.then((res: { data: { user: { email?: string } | null } }) => {
 				if (res.data.user) {
 					setUser(res.data.user);
+					endComponentLoad?.();
+					endNavigation?.();
 				} else {
 					router.push("/signin");
 				}
 			});
+
+		return () => {
+			cleanupTTI?.();
+		};
 	}, [router]);
 
 	const games = [
@@ -77,7 +97,8 @@ export default function DashboardPage() {
 					<div className="flex items-center space-x-4">
 						<button
 							onClick={() => setIsSidebarOpen(true)}
-							className="lg:hidden text-white text-2xl"
+							className="lg:hidden text-white text-2xl focus:outline-none focus:ring-2 focus:ring-white/40 rounded-lg p-1"
+							aria-label="Open navigation menu"
 						>
 							☰
 						</button>
@@ -92,7 +113,8 @@ export default function DashboardPage() {
 					</div>
 					<button
 						onClick={handleSignOut}
-						className="px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30 transition-colors"
+						className="px-4 py-2 bg-white/20 text-white rounded-xl hover:bg-white/30 transition-colors focus:outline-none focus:ring-2 focus:ring-white/40"
+						aria-label="Sign out of your account"
 					>
 						Sign Out
 					</button>

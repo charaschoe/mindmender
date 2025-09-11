@@ -31,24 +31,37 @@ export default function GameCard({
 		locked: "Locked",
 	};
 
+	const isLocked = status === "locked";
+
 	return (
 		<GlassCard
 			className="p-6 hover:scale-105 transition-transform duration-300 focus-within:ring-2 focus-within:ring-white/40"
 			onClick={onClick}
 		>
-			<a href={href} className="block outline-none" aria-label={`${title} - ${description}`}>
+			<a
+				href={isLocked ? "#" : href}
+				className="block outline-none focus:outline-none focus:ring-2 focus:ring-white/40 rounded-lg"
+				aria-label={`${title} - ${description}${
+					isLocked ? " (Locked)" : ""
+				}`}
+				aria-disabled={isLocked}
+				tabIndex={isLocked ? -1 : 0}
+			>
 				<div className="flex items-start justify-between mb-4">
 					<div className="flex items-center gap-3">
-						<div className="text-3xl" aria-hidden>
+						<div className="text-3xl" aria-hidden="true">
 							{icon}
 						</div>
-						<h3 className="text-xl font-bold text-white">{title}</h3>
+						<h3 className="text-xl font-bold text-white">
+							{title}
+						</h3>
 					</div>
 					<span
 						className={`
             px-3 py-1 rounded-full text-xs font-medium border
             ${statusColors[status]}
           `}
+						aria-label={`Status: ${statusText[status]}`}
 					>
 						{statusText[status]}
 					</span>
@@ -66,10 +79,20 @@ export default function GameCard({
 				)}
 
 				<div className="mt-4 flex items-center text-white/90 text-sm">
-					<span className="px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30 transition-colors">Play Now</span>
-					<span className="ml-2" aria-hidden>
-						→
+					<span
+						className={`px-3 py-2 rounded-lg transition-colors ${
+							isLocked
+								? "bg-gray-500/20 text-gray-400 cursor-not-allowed"
+								: "bg-white/20 hover:bg-white/30"
+						}`}
+					>
+						{isLocked ? "Locked" : "Play Now"}
 					</span>
+					{!isLocked && (
+						<span className="ml-2" aria-hidden="true">
+							→
+						</span>
+					)}
 				</div>
 			</a>
 		</GlassCard>

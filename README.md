@@ -12,60 +12,70 @@ A modern, accessible brain training web application that helps users improve the
 ## ✨ Features
 
 ### 🎮 **Three Core Brain Training Games**
-- **Memory Match** - Flip and match pairs to improve visual memory
-- **Sequence Recall** - Remember growing sequences to boost working memory  
-- **Attention Grid** - Spot the odd one out to enhance focus and attention
+
+-   **Memory Match** - Flip and match pairs to improve visual memory
+-   **Sequence Recall** - Remember growing sequences to boost working memory
+-   **Attention Grid** - Spot the odd one out to enhance focus and attention
 
 ### 🏆 **Gamification & Progress Tracking**
-- Daily streaks and progress tracking
-- Achievement system with unlockable badges
-- Personal statistics and best scores
-- Scientifically designed scoring algorithms
+
+-   Daily streaks and progress tracking
+-   Achievement system with unlockable badges
+-   Personal statistics and best scores
+-   Scientifically designed scoring algorithms
 
 ### 🎨 **Modern UI/UX**
-- Beautiful glassmorphism design with liquid glass background
-- Fully responsive design for all devices
-- High-contrast colors and large touch targets for accessibility
-- Smooth animations and transitions
+
+-   Beautiful glassmorphism design with liquid glass background
+-   Fully responsive design for all devices
+-   High-contrast colors and large touch targets for accessibility
+-   Smooth animations and transitions
 
 ### 🔐 **Authentication & Data**
-- Secure user authentication with Supabase
-- Persistent user data and progress
-- Server-side rendering for optimal performance
+
+-   Secure user authentication with Supabase
+-   Persistent user data and progress
+-   Server-side rendering for optimal performance
 
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
-- npm or yarn
-- Supabase account
+
+-   Node.js 18+
+-   npm or yarn
+-   Supabase account
 
 ### Installation
 
 1. **Clone the repository**
-   ```bash
-   git clone https://github.com/charaschoe/mindmender.git
-   cd mindmender/mindmender-web
-   ```
+
+    ```bash
+    git clone https://github.com/charaschoe/mindmender.git
+    cd mindmender/mindmender-web
+    ```
 
 2. **Install dependencies**
-   ```bash
-   npm install
-   ```
+
+    ```bash
+    npm install
+    ```
 
 3. **Set up Supabase**
-   - Create a new project at [supabase.com](https://supabase.com)
-   - Copy your project URL and anon key
-   - Create `.env.local` in the project root:
-   ```env
-   NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
-   NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
-   ```
+
+    - Create a new project at [supabase.com](https://supabase.com)
+    - Copy your project URL and anon key
+    - Create `.env.local` in the project root:
+
+    ```env
+    NEXT_PUBLIC_SUPABASE_URL=your-supabase-url
+    NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
+    ```
 
 4. **Run the development server**
-   ```bash
-   npm run dev
-   ```
+
+    ```bash
+    npm run dev
+    ```
 
 5. **Open your browser**
    Navigate to [http://localhost:3000](http://localhost:3000)
@@ -81,19 +91,22 @@ A modern, accessible brain training web application that helps users improve the
 ## 🛠️ Tech Stack
 
 ### Frontend
-- **Next.js 15.5.3** - React framework with App Router
-- **TypeScript 5.0** - Type-safe development
-- **Tailwind CSS 4.0** - Utility-first styling
-- **React 19.1.0** - Latest React features
+
+-   **Next.js 15.5.3** - React framework with App Router
+-   **TypeScript 5.0** - Type-safe development
+-   **Tailwind CSS 4.0** - Utility-first styling
+-   **React 19.1.0** - Latest React features
 
 ### Backend & Auth
-- **Supabase** - Backend-as-a-Service
-- **Supabase Auth** - User authentication
-- **Supabase SSR** - Server-side rendering support
+
+-   **Supabase** - Backend-as-a-Service
+-   **Supabase Auth** - User authentication
+-   **Supabase SSR** - Server-side rendering support
 
 ### Development
-- **ESLint** - Code linting
-- **Turbopack** - Fast bundling (dev mode)
+
+-   **ESLint** - Code linting
+-   **Turbopack** - Fast bundling (dev mode)
 
 ## 📁 Project Structure
 
@@ -122,43 +135,50 @@ mindmender-web/
 ## 🎮 Game Details
 
 ### Memory Match
-- **Objective**: Find matching pairs of cards
-- **Skills**: Visual memory, pattern recognition
-- **Scoring**: Based on time and number of moves
+
+-   **Objective**: Find matching pairs of cards
+-   **Skills**: Visual memory, pattern recognition
+-   **Scoring**: Based on time and number of moves
 
 ### Sequence Recall
-- **Objective**: Remember and repeat growing sequences
-- **Skills**: Working memory, attention span
-- **Scoring**: Based on sequence length achieved
+
+-   **Objective**: Remember and repeat growing sequences
+-   **Skills**: Working memory, attention span
+-   **Scoring**: Based on sequence length achieved
 
 ### Attention Grid
-- **Objective**: Find the highlighted square in a grid
-- **Skills**: Focus, visual attention, processing speed
-- **Scoring**: Based on accuracy and response time
+
+-   **Objective**: Find the highlighted square in a grid
+-   **Skills**: Focus, visual attention, processing speed
+-   **Scoring**: Based on accuracy and response time
 
 ## ♿ Accessibility
 
 MindMender is designed with accessibility in mind:
-- **High contrast** colors for better visibility
-- **Large touch targets** for easy interaction
-- **Simple instructions** with minimal distractions
-- **Keyboard navigation** support
-- **Screen reader** compatible
+
+-   **High contrast** colors for better visibility
+-   **Large touch targets** for easy interaction
+-   **Simple instructions** with minimal distractions
+-   **Keyboard navigation** support
+-   **Screen reader** compatible
 
 ## 🚀 Deployment
 
 ### Vercel (Recommended)
+
 1. Push your code to GitHub
 2. Connect your repository to [Vercel](https://vercel.com)
 3. Add your Supabase environment variables
 4. Deploy!
 
 ### Other Platforms
+
 The app can be deployed to any platform that supports Next.js:
-- Netlify
-- Railway
-- DigitalOcean App Platform
-- AWS Amplify
+
+-   Netlify
+-   Railway
+-   DigitalOcean App Platform
+-   AWS Amplify
 
 ## 🤝 Contributing
 
@@ -176,17 +196,18 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ## 🙏 Acknowledgments
 
-- Built with [Next.js](https://nextjs.org/)
-- Styled with [Tailwind CSS](https://tailwindcss.com/)
-- Powered by [Supabase](https://supabase.com/)
-- Icons and emojis for visual appeal
+-   Built with [Next.js](https://nextjs.org/)
+-   Styled with [Tailwind CSS](https://tailwindcss.com/)
+-   Powered by [Supabase](https://supabase.com/)
+-   Icons and emojis for visual appeal
 
 ## 📞 Support
 
 If you have any questions or need help, please:
-- Open an issue on GitHub
-- Check the documentation
-- Review the code examples
+
+-   Open an issue on GitHub
+-   Check the documentation
+-   Review the code examples
 
 ---
 

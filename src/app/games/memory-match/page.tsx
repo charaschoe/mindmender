@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createDailyRandom, shuffleInPlace } from "@/lib/prng";
 import { getBrowserSupabase } from "@/lib/supabase/client";
 import { saveScore } from "@/lib/scoring";
+import { trackComponentLoad, trackGamePerformance } from "@/lib/performance";
 import GlassCard from "@/components/GlassCard";
 
 export const dynamic = "force-dynamic";
@@ -27,13 +28,20 @@ const symbols = [
 export default function MemoryMatchPage() {
 	const supabase = useMemo(() => getBrowserSupabase(), []);
 	const [userId, setUserId] = useState<string | null>(null);
+
+	// Performance tracking
+	const endComponentLoad = trackComponentLoad("MemoryMatchGame");
+	const trackGameStart = trackGamePerformance("memory-match", "game_start");
+	const trackGameEnd = trackGamePerformance("memory-match", "game_complete");
+
 	useEffect(() => {
 		supabase.auth
 			.getUser()
-			.then((res: { data: { user: { id: string } | null } }) =>
-				setUserId(res.data.user?.id ?? null)
-			);
-	}, [supabase]);
+			.then((res: { data: { user: { id: string } | null } }) => {
+				setUserId(res.data.user?.id ?? null);
+				endComponentLoad?.();
+			});
+	}, [supabase, endComponentLoad]);
 
 	const rand = useMemo(() => createDailyRandom(userId), [userId]);
 
@@ -107,18 +115,28 @@ export default function MemoryMatchPage() {
 
 	const allMatched = cards.every((c) => c.matched);
 
+	// Track game start
+	useEffect(() => {
+		if (moves === 0 && cards.length > 0) {
+			trackGameStart?.();
+		}
+	}, [moves, cards.length, trackGameStart]);
+
 	// Save score when game is completed
 	useEffect(() => {
 		if (allMatched && moves > 0) {
+			const score = 16 - moves; // Higher score for fewer moves
+			trackGameEnd?.(score);
+
 			saveScore({
 				gameType: "memory-match",
-				score: 16 - moves, // Higher score for fewer moves
+				score: score,
 				moves: moves,
 				timestamp: new Date().toISOString(),
 				userId: userId || undefined,
 			});
 		}
-	}, [allMatched, moves, userId]);
+	}, [allMatched, moves, userId, trackGameEnd]);
 
 	return (
 		<div className="min-h-screen p-6">
