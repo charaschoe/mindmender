@@ -3,6 +3,7 @@ import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 import { Analytics } from "@vercel/analytics/next";
 import LiquidGlassBackground from "@/components/LiquidGlassBackground";
+import NotificationInitializer from "@/components/NotificationInitializer";
 
 const geistSans = Geist({
 	variable: "--font-geist-sans",
@@ -30,6 +31,7 @@ export default function RootLayout({
 				className={`${geistSans.variable} ${geistMono.variable} antialiased`}
 			>
 				<LiquidGlassBackground />
+				<NotificationInitializer />
 				{children}
 				<Analytics />
 			</body>

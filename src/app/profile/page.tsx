@@ -2,30 +2,83 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import { getUserStats, getAchievementData } from "@/lib/scoring";
+import { getUserStats, getAchievementData, getDetailedStats, getLevelProgress } from "@/lib/scoring";
 import Sidebar from "@/components/Sidebar";
 import GlassCard from "@/components/GlassCard";
 import AchievementBadge from "@/components/AchievementBadge";
+import AvatarSelector from "@/components/AvatarSelector";
+import LevelProgress from "@/components/LevelProgress";
+
+interface UserProfile {
+	avatar: string;
+	displayName: string;
+	bio: string;
+}
+
+const STORAGE_KEY = "mindmender_profile";
 
 export default function ProfilePage() {
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
-	const [user, setUser] = useState<{ email?: string } | null>(null);
+	const [user, setUser] = useState<{ email?: string; id?: string } | null>(null);
 	const [stats] = useState(getUserStats());
 	const [achievements] = useState(getAchievementData());
+	const [profile, setProfile] = useState<UserProfile>({
+		avatar: "👤",
+		displayName: "",
+		bio: "",
+	});
+	const [isEditing, setIsEditing] = useState(false);
+	const [editForm, setEditForm] = useState<UserProfile>({
+		avatar: "👤",
+		displayName: "",
+		bio: "",
+	});
 	const router = useRouter();
 
 	useEffect(() => {
 		const supabase = getBrowserSupabase();
 		supabase.auth
 			.getUser()
-			.then((res: { data: { user: { email?: string } | null } }) => {
+			.then((res: { data: { user: { email?: string; id?: string } | null } }) => {
 				if (res.data.user) {
 					setUser(res.data.user);
+					loadProfile(res.data.user.id);
 				} else {
 					router.push("/signin");
 				}
 			});
 	}, [router]);
+
+	const loadProfile = (userId: string | undefined) => {
+		if (!userId) return;
+		try {
+			const stored = localStorage.getItem(`${STORAGE_KEY}_${userId}`);
+			if (stored) {
+				const savedProfile = JSON.parse(stored);
+				setProfile(savedProfile);
+				setEditForm(savedProfile);
+			} else {
+				// Set default display name from email
+				const defaultName = user?.email?.split("@")[0] || "Player";
+				const defaultProfile = { ...profile, displayName: defaultName };
+				setProfile(defaultProfile);
+				setEditForm(defaultProfile);
+			}
+		} catch (error) {
+			console.error("Failed to load profile:", error);
+		}
+	};
+
+	const saveProfile = () => {
+		if (!user?.id) return;
+		try {
+			localStorage.setItem(`${STORAGE_KEY}_${user.id}`, JSON.stringify(editForm));
+			setProfile(editForm);
+			setIsEditing(false);
+		} catch (error) {
+			console.error("Failed to save profile:", error);
+		}
+	};
 
 	const handleSignOut = async () => {
 		const supabase = getBrowserSupabase();
@@ -35,6 +88,7 @@ export default function ProfilePage() {
 
 	const unlockedAchievements = achievements.filter((a) => a.unlocked);
 	const totalAchievements = achievements.length;
+	const levelProgress = getLevelProgress(stats.totalXP, stats.currentLevel);
 
 	if (!user) {
 		return (
@@ -78,28 +132,129 @@ export default function ProfilePage() {
 
 			{/* Main Content */}
 			<main className="p-6">
-				<div className="max-w-6xl mx-auto">
+				<div className="max-w-7xl mx-auto space-y-6">
+					{/* Level Progress Banner */}
+					<GlassCard className="p-6 bg-gradient-to-r from-purple-500/20 to-blue-500/20 border-purple-500/30">
+						<div className="flex items-center justify-between">
+							<div>
+								<h3 className="text-xl font-bold text-white mb-1">🎮 Experience Level</h3>
+								<p className="text-white/90">Total XP: {stats.totalXP.toLocaleString()}</p>
+								<p className="text-white/70 text-sm">
+									{levelProgress.nextLevelXP - levelProgress.currentLevelXP} XP to next level
+								</p>
+							</div>
+							<div className="text-right">
+								<div className="text-3xl font-bold text-white">Lv. {stats.currentLevel}</div>
+								<div className="text-white/70 text-sm">
+									{levelProgress.progressPercent}% Complete
+								</div>
+							</div>
+						</div>
+						<LevelProgress
+							totalXP={stats.totalXP}
+							currentLevel={stats.currentLevel}
+							xpToNextLevel={stats.xpToNextLevel}
+							className="mt-4"
+						/>
+					</GlassCard>
+
+					{/* Streak Motivation Banner */}
+					<GlassCard className="p-6 bg-gradient-to-r from-orange-500/20 to-red-500/20 border-orange-500/30">
+						<div className="flex items-center justify-between">
+							<div>
+								<h3 className="text-xl font-bold text-white mb-1">🔥 Streak Status</h3>
+								<p className="text-white/90">{getStreakMotivation()}</p>
+								<p className="text-white/70 text-sm">
+									Longest streak: {stats.longestStreak} days
+								</p>
+							</div>
+							<div className="text-right">
+								<div className="text-3xl font-bold text-white">{stats.currentStreak}</div>
+								<div className="text-white/70 text-sm">Current Streak</div>
+							</div>
+						</div>
+					</GlassCard>
+
 					<div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
 						{/* Profile Info */}
 						<div className="lg:col-span-1">
 							<GlassCard className="p-6 text-center">
-								<div className="w-24 h-24 bg-white/20 rounded-full mx-auto mb-4 flex items-center justify-center">
-									<span className="text-4xl">👤</span>
-								</div>
-								<h2 className="text-2xl font-bold text-white mb-2">
-									{user.email?.split("@")[0]}
-								</h2>
-								<p className="text-white/70 mb-4">
-									{user.email}
-								</p>
-								<div className="text-center">
-									<div className="text-3xl font-bold text-white mb-1">
-										{stats.currentStreak}
+								{isEditing ? (
+									<div className="space-y-4">
+										<AvatarSelector
+											selectedAvatar={editForm.avatar}
+											onAvatarChange={(avatar) => setEditForm(prev => ({ ...prev, avatar }))}
+											className="mx-auto"
+										/>
+										<input
+											type="text"
+											value={editForm.displayName}
+											onChange={(e) => setEditForm(prev => ({ ...prev, displayName: e.target.value }))}
+											className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400"
+											placeholder="Display Name"
+											maxLength={20}
+										/>
+										<textarea
+											value={editForm.bio}
+											onChange={(e) => setEditForm(prev => ({ ...prev, bio: e.target.value }))}
+											className="w-full px-3 py-2 bg-white/10 border border-white/20 rounded-lg text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-blue-400 resize-none"
+											placeholder="Tell us about yourself..."
+											rows={3}
+											maxLength={100}
+										/>
+										<div className="flex gap-2">
+											<button
+												onClick={saveProfile}
+												className="flex-1 px-4 py-2 bg-blue-500 text-white rounded-lg hover:bg-blue-600 transition-colors"
+											>
+												Save
+											</button>
+											<button
+												onClick={() => {
+													setEditForm(profile);
+													setIsEditing(false);
+												}}
+												className="flex-1 px-4 py-2 bg-white/20 text-white rounded-lg hover:bg-white/30 transition-colors"
+											>
+												Cancel
+											</button>
+										</div>
 									</div>
-									<p className="text-white/70 text-sm">
-										Day Streak
-									</p>
-								</div>
+								) : (
+									<div>
+										<div className="relative">
+											<div className="w-24 h-24 bg-white/20 rounded-full mx-auto mb-4 flex items-center justify-center text-4xl">
+												{profile.avatar}
+											</div>
+											<button
+												onClick={() => setIsEditing(true)}
+												className="absolute bottom-2 right-1/2 transform translate-x-12 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white hover:bg-blue-600 transition-colors"
+												aria-label="Edit profile"
+											>
+												✏️
+											</button>
+										</div>
+										<h2 className="text-2xl font-bold text-white mb-2">
+											{profile.displayName || user.email?.split("@")[0]}
+										</h2>
+										<p className="text-white/70 mb-4">
+											{user.email}
+										</p>
+										{profile.bio && (
+											<p className="text-white/60 text-sm mb-4 italic">
+												"{profile.bio}"
+											</p>
+										)}
+										<div className="text-center">
+											<div className="text-3xl font-bold text-white mb-1">
+												Lv. {stats.currentLevel}
+											</div>
+											<p className="text-white/70 text-sm">
+												{stats.totalXP.toLocaleString()} XP
+											</p>
+										</div>
+									</div>
+								)}
 							</GlassCard>
 
 							{/* Quick Stats */}
@@ -115,9 +270,9 @@ export default function ProfilePage() {
 										</span>
 									</div>
 									<div className="flex justify-between text-white/70">
-										<span>Longest Streak</span>
+										<span>Current Streak</span>
 										<span className="text-white font-semibold">
-											{stats.longestStreak} days
+											{stats.currentStreak} days
 										</span>
 									</div>
 									<div className="flex justify-between text-white/70">
@@ -128,13 +283,9 @@ export default function ProfilePage() {
 										</span>
 									</div>
 									<div className="flex justify-between text-white/70">
-										<span>Best Score</span>
+										<span>Total XP</span>
 										<span className="text-white font-semibold">
-											{Math.max(
-												...Object.values(
-													stats.bestScores
-												)
-											)}
+											{stats.totalXP.toLocaleString()}
 										</span>
 									</div>
 								</div>
@@ -143,53 +294,38 @@ export default function ProfilePage() {
 
 						{/* Main Content */}
 						<div className="lg:col-span-2 space-y-6">
-							{/* Game Performance */}
+							{/* Game Performance - Updated with new games */}
 							<GlassCard className="p-6">
 								<h3 className="text-2xl font-bold text-white mb-6">
 									Game Performance
 								</h3>
-								<div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-									<div className="text-center">
-										<div className="text-2xl mb-2">🧠</div>
-										<h4 className="text-white font-semibold mb-2">
-											Memory Match
-										</h4>
-										<div className="text-3xl font-bold text-white mb-1">
-											{stats.bestScores["memory-match"] ||
-												0}
+								<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+									{[
+										{ icon: "🧠", name: "Memory Match", key: "memory-match" },
+										{ icon: "🔢", name: "Sequence Recall", key: "sequence-recall" },
+										{ icon: "🎯", name: "Attention Grid", key: "attention-grid" },
+										{ icon: "🔵", name: "Memory Matrix", key: "memory-matrix" },
+										{ icon: "🎨", name: "Simon Game", key: "simon-game" },
+										{ icon: "🔍", name: "Word Search", key: "word-search" },
+										{ icon: "🧩", name: "Sudoku", key: "sudoku" },
+										{ icon: "➕", name: "Math Challenge", key: "math-challenge" },
+										{ icon: "🧠", name: "N-Back", key: "n-back" },
+										{ icon: "📝", name: "Crossword", key: "crossword" },
+										{ icon: "🎴", name: "Matching Pairs", key: "matching-pairs" },
+									].map((game) => (
+										<div key={game.key} className="text-center">
+											<div className="text-2xl mb-2">{game.icon}</div>
+											<h4 className="text-white font-semibold mb-2">
+												{game.name}
+											</h4>
+											<div className="text-3xl font-bold text-white mb-1">
+												{stats.bestScores[game.key] || 0}
+											</div>
+											<p className="text-white/70 text-sm">
+												Best Score
+											</p>
 										</div>
-										<p className="text-white/70 text-sm">
-											Best Score
-										</p>
-									</div>
-									<div className="text-center">
-										<div className="text-2xl mb-2">🔢</div>
-										<h4 className="text-white font-semibold mb-2">
-											Sequence Recall
-										</h4>
-										<div className="text-3xl font-bold text-white mb-1">
-											{stats.bestScores[
-												"sequence-recall"
-											] || 0}
-										</div>
-										<p className="text-white/70 text-sm">
-											Best Score
-										</p>
-									</div>
-									<div className="text-center">
-										<div className="text-2xl mb-2">🎯</div>
-										<h4 className="text-white font-semibold mb-2">
-											Attention Grid
-										</h4>
-										<div className="text-3xl font-bold text-white mb-1">
-											{stats.bestScores[
-												"attention-grid"
-											] || 0}
-										</div>
-										<p className="text-white/70 text-sm">
-											Best Score
-										</p>
-									</div>
+									))}
 								</div>
 							</GlassCard>
 
@@ -200,7 +336,7 @@ export default function ProfilePage() {
 									{totalAchievements})
 								</h3>
 								<div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-									{achievements.map((achievement) => (
+									{achievements.slice(0, 12).map((achievement) => (
 										<AchievementBadge
 											key={achievement.id}
 											title={achievement.title}
@@ -216,6 +352,13 @@ export default function ProfilePage() {
 										/>
 									))}
 								</div>
+								{achievements.length > 12 && (
+									<div className="text-center mt-4">
+										<p className="text-white/60 text-sm">
+											And {achievements.length - 12} more achievements...
+										</p>
+									</div>
+								)}
 							</GlassCard>
 
 							{/* Recent Activity */}
@@ -225,60 +368,13 @@ export default function ProfilePage() {
 								</h3>
 								<div className="space-y-4">
 									{stats.totalGamesPlayed > 0 ? (
-										<>
-											<div className="flex items-center justify-between p-4 bg-white/10 rounded-xl">
-												<div className="flex items-center space-x-3">
-													<div className="text-2xl">
-														🎯
-													</div>
-													<div>
-														<p className="text-white font-semibold">
-															Attention Grid
-														</p>
-														<p className="text-white/70 text-sm">
-															Today
-														</p>
-													</div>
-												</div>
-												<div className="text-right">
-													<p className="text-white font-bold">
-														Score:{" "}
-														{stats.bestScores[
-															"attention-grid"
-														] || 0}
-													</p>
-													<p className="text-white/70 text-sm">
-														New best!
-													</p>
-												</div>
-											</div>
-											<div className="flex items-center justify-between p-4 bg-white/10 rounded-xl">
-												<div className="flex items-center space-x-3">
-													<div className="text-2xl">
-														🧠
-													</div>
-													<div>
-														<p className="text-white font-semibold">
-															Memory Match
-														</p>
-														<p className="text-white/70 text-sm">
-															Yesterday
-														</p>
-													</div>
-												</div>
-												<div className="text-right">
-													<p className="text-white font-bold">
-														Score:{" "}
-														{stats.bestScores[
-															"memory-match"
-														] || 0}
-													</p>
-													<p className="text-white/70 text-sm">
-														Great job!
-													</p>
-												</div>
-											</div>
-										</>
+										<div className="text-center py-8">
+											<div className="text-4xl mb-4">🎮</div>
+											<p className="text-white/70">
+												Game activity tracking coming soon!
+												You've played {stats.totalGamesPlayed} games total and earned {stats.totalXP.toLocaleString()} XP!
+											</p>
+										</div>
 									) : (
 										<div className="text-center py-8">
 											<div className="text-4xl mb-4">
@@ -291,79 +387,6 @@ export default function ProfilePage() {
 											</p>
 										</div>
 									)}
-								</div>
-							</GlassCard>
-
-							{/* Goals */}
-							<GlassCard className="p-6">
-								<h3 className="text-2xl font-bold text-white mb-6">
-									Your Goals
-								</h3>
-								<div className="space-y-4">
-									<div className="flex items-center justify-between p-4 bg-white/10 rounded-xl">
-										<div>
-											<p className="text-white font-semibold">
-												7-Day Streak
-											</p>
-											<p className="text-white/70 text-sm">
-												Play for 7 consecutive days
-											</p>
-										</div>
-										<div className="text-right">
-											<div className="text-white font-bold">
-												{stats.currentStreak}/7
-											</div>
-											<div className="w-20 bg-white/20 rounded-full h-2 mt-1">
-												<div
-													className="bg-gradient-to-r from-yellow-400 to-orange-500 h-2 rounded-full"
-													style={{
-														width: `${
-															(stats.currentStreak /
-																7) *
-															100
-														}%`,
-													}}
-												/>
-											</div>
-										</div>
-									</div>
-									<div className="flex items-center justify-between p-4 bg-white/10 rounded-xl">
-										<div>
-											<p className="text-white font-semibold">
-												Score Master
-											</p>
-											<p className="text-white/70 text-sm">
-												Reach 1000 points in any game
-											</p>
-										</div>
-										<div className="text-right">
-											<div className="text-white font-bold">
-												{Math.max(
-													...Object.values(
-														stats.bestScores
-													)
-												)}
-												/1000
-											</div>
-											<div className="w-20 bg-white/20 rounded-full h-2 mt-1">
-												<div
-													className="bg-gradient-to-r from-blue-400 to-purple-500 h-2 rounded-full"
-													style={{
-														width: `${Math.min(
-															(Math.max(
-																...Object.values(
-																	stats.bestScores
-																)
-															) /
-																1000) *
-																100,
-															100
-														)}%`,
-													}}
-												/>
-											</div>
-										</div>
-									</div>
 								</div>
 							</GlassCard>
 						</div>
@@ -379,4 +402,23 @@ export default function ProfilePage() {
 			/>
 		</div>
 	);
+}
+
+function getStreakMotivation() {
+	const stats = getUserStats();
+	const streak = stats.currentStreak;
+
+	if (streak === 0) {
+		return "Start your first streak today! 🔥";
+	} else if (streak < 3) {
+		return `You're on a ${streak}-day streak! Keep it going! 💪`;
+	} else if (streak < 7) {
+		return `${streak} days strong! You're building great habits! 🚀`;
+	} else if (streak < 14) {
+		return `Amazing ${streak}-day streak! You're unstoppable! ⚡`;
+	} else if (streak < 30) {
+		return `${streak} days of brilliance! Consistency is key! 🧠`;
+	} else {
+		return `LEGENDARY ${streak}-day streak! You're a mind training master! 👑`;
+	}
 }
