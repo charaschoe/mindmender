@@ -173,7 +173,8 @@ function updateConfidenceLevel(state: DifficultyState): void {
 	state.confidenceLevel = Math.max(0.1, Math.min(1, 1 - (stdDev / mean)));
 }
 
-export function getDifficultySettings(gameType: string, difficulty: "easy" | "medium" | "hard"): any {
+export function getDifficultySettings(gameType: string, difficulty: "easy" | "medium" | "hard"): Record<string, number | string> {
+	console.log("[DEBUG] getDifficultySettings called with:", { gameType, difficulty });
 	const baseSettings = {
 		easy: {},
 		medium: {},

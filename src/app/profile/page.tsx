@@ -1,8 +1,8 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import { getUserStats, getAchievementData, getDetailedStats, getLevelProgress } from "@/lib/scoring";
+import { getUserStats, getAchievementData, getLevelProgress } from "@/lib/scoring";
 import Sidebar from "@/components/Sidebar";
 import GlassCard from "@/components/GlassCard";
 import AchievementBadge from "@/components/AchievementBadge";
@@ -15,7 +15,7 @@ interface UserProfile {
 	bio: string;
 }
 
-const STORAGE_KEY = "mindmender_profile";
+const STORAGE_KEY = "mindmender_profile"; // fallback for migration
 
 export default function ProfilePage() {
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -35,6 +35,61 @@ export default function ProfilePage() {
 	});
 	const router = useRouter();
 
+	const loadProfile = useCallback(async (userId: string | undefined) => {
+		if (!userId) return;
+		try {
+			const supabase = getBrowserSupabase();
+			if (!supabase) return;
+
+			// Try to load from Supabase first
+			const { data: profileData, error } = await supabase
+				.from('profiles')
+				.select('avatar, display_name, bio')
+				.eq('id', userId)
+				.single();
+
+			if (!error && profileData) {
+				const savedProfile = {
+					avatar: profileData.avatar || "👤",
+					displayName: profileData.display_name || "",
+					bio: profileData.bio || "",
+				};
+				setProfile(savedProfile);
+				setEditForm(savedProfile);
+			} else {
+				// Fallback to localStorage for migration
+				const stored = localStorage.getItem(`${STORAGE_KEY}_${userId}`);
+				if (stored) {
+					const savedProfile = JSON.parse(stored);
+					setProfile(savedProfile);
+					setEditForm(savedProfile);
+
+					// Migrate to Supabase
+					await migrateProfileToSupabase(userId, savedProfile);
+				} else {
+					// Set default display name from email
+					const defaultName = user?.email?.split("@")[0] || "Player";
+					const defaultProfile = { ...profile, displayName: defaultName };
+					setProfile(defaultProfile);
+					setEditForm(defaultProfile);
+				}
+			}
+		} catch (error) {
+			console.error("Failed to load profile:", error);
+			// Fallback to localStorage if Supabase fails
+			try {
+				const stored = localStorage.getItem(`${STORAGE_KEY}_${userId}`);
+				if (stored) {
+					const savedProfile = JSON.parse(stored);
+					setProfile(savedProfile);
+					setEditForm(savedProfile);
+				}
+			} catch (fallbackError) {
+				console.error("Fallback also failed:", fallbackError);
+			}
+		}
+	}, [user?.email, profile]);
+
 	useEffect(() => {
 		const supabase = getBrowserSupabase();
 		supabase.auth
@@ -47,36 +102,63 @@ export default function ProfilePage() {
 					router.push("/signin");
 				}
 			});
-	}, [router]);
+	}, [router, loadProfile]);
 
-	const loadProfile = (userId: string | undefined) => {
-		if (!userId) return;
+	const migrateProfileToSupabase = async (userId: string, profileData: UserProfile) => {
 		try {
-			const stored = localStorage.getItem(`${STORAGE_KEY}_${userId}`);
-			if (stored) {
-				const savedProfile = JSON.parse(stored);
-				setProfile(savedProfile);
-				setEditForm(savedProfile);
-			} else {
-				// Set default display name from email
-				const defaultName = user?.email?.split("@")[0] || "Player";
-				const defaultProfile = { ...profile, displayName: defaultName };
-				setProfile(defaultProfile);
-				setEditForm(defaultProfile);
+			const supabase = getBrowserSupabase();
+			if (!supabase) return;
+
+			const { error } = await supabase
+				.from('profiles')
+				.upsert({
+					id: userId,
+					avatar: profileData.avatar,
+					display_name: profileData.displayName,
+					bio: profileData.bio,
+					updated_at: new Date().toISOString(),
+				});
+
+			if (!error) {
+				// Migration successful, remove from localStorage
+				localStorage.removeItem(`${STORAGE_KEY}_${userId}`);
 			}
 		} catch (error) {
-			console.error("Failed to load profile:", error);
+			console.error("Failed to migrate profile to Supabase:", error);
 		}
 	};
 
-	const saveProfile = () => {
+	const saveProfile = async () => {
 		if (!user?.id) return;
 		try {
-			localStorage.setItem(`${STORAGE_KEY}_${user.id}`, JSON.stringify(editForm));
+			const supabase = getBrowserSupabase();
+			if (!supabase) return;
+
+			// Save to Supabase
+			const { error } = await supabase
+				.from('profiles')
+				.upsert({
+					id: user.id,
+					avatar: editForm.avatar,
+					display_name: editForm.displayName,
+					bio: editForm.bio,
+					updated_at: new Date().toISOString(),
+				});
+
+			if (error) throw error;
+
 			setProfile(editForm);
 			setIsEditing(false);
 		} catch (error) {
-			console.error("Failed to save profile:", error);
+			console.error("Failed to save profile to Supabase:", error);
+			// Fallback to localStorage
+			try {
+				localStorage.setItem(`${STORAGE_KEY}_${user.id}`, JSON.stringify(editForm));
+				setProfile(editForm);
+				setIsEditing(false);
+			} catch (fallbackError) {
+				console.error("Fallback save also failed:", fallbackError);
+			}
 		}
 	};
 
@@ -242,7 +324,7 @@ export default function ProfilePage() {
 										</p>
 										{profile.bio && (
 											<p className="text-white/60 text-sm mb-4 italic">
-												"{profile.bio}"
+												&ldquo;{profile.bio}&rdquo;
 											</p>
 										)}
 										<div className="text-center">
@@ -372,7 +454,8 @@ export default function ProfilePage() {
 											<div className="text-4xl mb-4">🎮</div>
 											<p className="text-white/70">
 												Game activity tracking coming soon!
-												You've played {stats.totalGamesPlayed} games total and earned {stats.totalXP.toLocaleString()} XP!
+												{/* eslint-disable-next-line react/no-unescaped-entities */}
+												You&apos;ve played {stats.totalGamesPlayed} games total and earned {stats.totalXP.toLocaleString()} XP!
 											</p>
 										</div>
 									) : (

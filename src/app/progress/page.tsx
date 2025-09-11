@@ -16,10 +16,51 @@ interface GameStats {
 	timeImprovement: number;
 }
 
+interface DayStats {
+	games: number;
+	totalScore: number;
+	averageScore: number;
+}
+
+interface OverallStats {
+	totalGamesPlayed: number;
+	currentStreak: number;
+	longestStreak: number;
+}
+
+interface GameStatsMap {
+	[gameType: string]: GameStats;
+}
+
+interface RecentActivity {
+	gameType: string;
+	score: number;
+	timestamp: string;
+	timeElapsed?: number;
+}
+
+interface DetailedStats {
+	overall: OverallStats;
+	games: GameStatsMap;
+	recentActivity: RecentActivity[];
+}
+
+interface Achievement {
+	id: string;
+	title: string;
+	description: string;
+	icon: string;
+	unlocked: boolean;
+	unlockedAt?: string;
+	rarity?: 'common' | 'rare' | 'epic' | 'legendary';
+	progress?: number;
+	maxProgress?: number;
+}
+
 export default function ProgressPage() {
-	const [stats, setStats] = useState<any>(null);
-	const [weeklyProgress, setWeeklyProgress] = useState<any>(null);
-	const [achievements, setAchievements] = useState<any[]>([]);
+	const [stats, setStats] = useState<DetailedStats | null>(null);
+	const [weeklyProgress, setWeeklyProgress] = useState<Record<string, DayStats>>({});
+	const [achievements, setAchievements] = useState<Achievement[]>([]);
 
 	useEffect(() => {
 		const detailedStats = getDetailedStats();
@@ -87,7 +128,7 @@ export default function ProgressPage() {
 				<GlassCard className="p-6">
 					<h2 className="text-2xl font-bold text-white mb-4">Game Performance</h2>
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-						{Object.entries(stats.games).map(([gameType, gameStats]: [string, GameStats]) => (
+						{Object.entries(stats.games).map(([gameType, gameStats]) => (
 							<div key={gameType} className="bg-white/10 rounded-lg p-4">
 								<h3 className="text-lg font-semibold text-white mb-3">{formatGameName(gameType)}</h3>
 								<div className="space-y-2 text-sm">
@@ -156,7 +197,7 @@ export default function ProgressPage() {
 					<div className="grid grid-cols-7 gap-4">
 						{Object.entries(weeklyProgress)
 							.sort(([a], [b]) => a.localeCompare(b))
-							.map(([date, dayStats]: [string, any]) => (
+							.map(([date, dayStats]: [string, DayStats]) => (
 							<div key={date} className="text-center">
 								<div className="text-white/70 text-sm mb-2">
 									{new Date(date).toLocaleDateString('en-US', { weekday: 'short' })}
@@ -179,7 +220,7 @@ export default function ProgressPage() {
 				<GlassCard className="p-6">
 					<h2 className="text-2xl font-bold text-white mb-4">Recent Activity</h2>
 					<div className="space-y-3 max-h-96 overflow-y-auto">
-						{stats.recentActivity.map((score: any, index: number) => (
+						{stats.recentActivity.map((score: { gameType: string; score: number; timestamp: string; timeElapsed?: number }, index: number) => (
 							<div key={index} className="flex justify-between items-center bg-white/10 rounded-lg p-3">
 								<div className="flex items-center gap-3">
 									<div className="text-white font-semibold">{formatGameName(score.gameType)}</div>

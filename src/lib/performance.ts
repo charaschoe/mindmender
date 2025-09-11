@@ -1,4 +1,5 @@
 // Performance monitoring utilities based on Next.js best practices
+import { SecureStorage } from './encryption';
 
 interface PerformanceMetrics {
 	componentLoadStart: number;
@@ -81,13 +82,13 @@ export function trackPageNavigation(pageName: string) {
 	};
 }
 
-// Track game performance
+// Track game performance with secure storage
 export function trackGamePerformance(gameName: string, action: string) {
 	if (typeof window === "undefined") return;
 
 	const startTime = performance.now();
 
-	return (score?: number) => {
+	return async (score?: number) => {
 		const endTime = performance.now();
 		const duration = endTime - startTime;
 
@@ -104,10 +105,10 @@ export function trackGamePerformance(gameName: string, action: string) {
 			console.log(`Game ${action} performance:`, metrics);
 		}
 
-		// Store in localStorage for analytics
+		// Store securely using encrypted localStorage
 		try {
-			const existingData =
-				localStorage.getItem("gamePerformance") || "[]";
+			const secureStorage = await SecureStorage.getInstance();
+			const existingData = await secureStorage.getItem("gamePerformance") || "[]";
 			const performanceData = JSON.parse(existingData);
 			performanceData.push(metrics);
 
@@ -116,26 +117,51 @@ export function trackGamePerformance(gameName: string, action: string) {
 				performanceData.splice(0, performanceData.length - 100);
 			}
 
-			localStorage.setItem(
+			await secureStorage.setItem(
 				"gamePerformance",
 				JSON.stringify(performanceData)
 			);
 		} catch (error) {
-			console.error("Failed to store performance data:", error);
+			console.error("Failed to store performance data securely:", error);
+			// Fallback to regular localStorage if encryption fails
+			try {
+				const existingData = localStorage.getItem("gamePerformance") || "[]";
+				const performanceData = JSON.parse(existingData);
+				performanceData.push(metrics);
+
+				if (performanceData.length > 100) {
+					performanceData.splice(0, performanceData.length - 100);
+				}
+
+				localStorage.setItem(
+					"gamePerformance",
+					JSON.stringify(performanceData)
+				);
+			} catch (fallbackError) {
+				console.error("Fallback storage also failed:", fallbackError);
+			}
 		}
 	};
 }
 
-// Get game performance data
-export function getGamePerformanceData() {
+// Get game performance data with secure retrieval
+export async function getGamePerformanceData() {
 	if (typeof window === "undefined") return [];
 
 	try {
-		const data = localStorage.getItem("gamePerformance");
+		const secureStorage = await SecureStorage.getInstance();
+		const data = await secureStorage.getItem("gamePerformance");
 		return data ? JSON.parse(data) : [];
 	} catch (error) {
-		console.error("Failed to retrieve performance data:", error);
-		return [];
+		console.error("Failed to retrieve secure performance data:", error);
+		// Fallback to regular localStorage
+		try {
+			const data = localStorage.getItem("gamePerformance");
+			return data ? JSON.parse(data) : [];
+		} catch (fallbackError) {
+			console.error("Fallback retrieval also failed:", fallbackError);
+			return [];
+		}
 	}
 }
 

@@ -9,10 +9,10 @@ import GlassCard from "@/components/GlassCard";
 export default function SocialPage() {
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 	const [user, setUser] = useState<{ email?: string } | null>(null);
-	const [friends, setFriends] = useState<any[]>([]);
-	const [challenges, setChallenges] = useState<any[]>([]);
-	const [friendActivity, setFriendActivity] = useState<any[]>([]);
-	const [socialAchievements, setSocialAchievements] = useState<any[]>([]);
+	const [friends, setFriends] = useState<Friend[]>([]);
+	const [challenges, setChallenges] = useState<Challenge[]>([]);
+	const [friendActivity, setFriendActivity] = useState<FriendActivity[]>([]);
+	const [socialAchievements, setSocialAchievements] = useState<SocialAchievement[]>([]);
 	const [activeTab, setActiveTab] = useState<'friends' | 'challenges' | 'activity' | 'achievements'>('friends');
 	const router = useRouter();
 
@@ -245,6 +245,7 @@ export default function SocialPage() {
 										<div className="flex items-center space-x-3 mb-4">
 											<span className="text-3xl">{getGameIcon(challenge.gameType)}</span>
 											<div>
+												{/* eslint-disable-next-line react/no-unescaped-entities */}
 												<h3 className="text-white font-semibold text-lg">{challenge.creatorName}'s Challenge</h3>
 												<p className="text-white/70 capitalize">{challenge.gameType.replace('-', ' ')}</p>
 											</div>

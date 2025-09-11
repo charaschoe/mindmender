@@ -14,6 +14,22 @@ export default function SignInPage() {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
+	// Sanitize error messages to prevent XSS
+	const sanitizeErrorMessage = (message: string): string => {
+		// Remove HTML tags
+		const withoutTags = message.replace(/<[^>]*>/g, '');
+		// Escape special characters
+		const escapeMap: { [key: string]: string } = {
+			'&': '&',
+			'<': '<',
+			'>': '>',
+			'"': '"',
+			"'": '&#x27;',
+			'/': '&#x2F;'
+		};
+		return withoutTags.replace(/[&<>"'/]/g, (char) => escapeMap[char]);
+	};
+
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
 		setLoading(true);
@@ -24,7 +40,7 @@ export default function SignInPage() {
 		});
 		setLoading(false);
 		if (error) {
-			setError(error.message);
+			setError(sanitizeErrorMessage(error.message));
 		} else {
 			router.push("/dashboard");
 		}

@@ -305,6 +305,7 @@ export function getChallengeLeaderboard(challengeId: string): Array<{
 	completionTime: number;
 	rank: number;
 }> {
+	console.log("[DEBUG] getChallengeLeaderboard called with challengeId:", challengeId);
 	// Mock leaderboard data
 	return [
 		{ userId: "user1", userName: "You", score: 85, completionTime: 245, rank: 1 },

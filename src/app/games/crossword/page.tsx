@@ -34,7 +34,7 @@ interface Puzzle {
   difficulty: 'easy' | 'medium' | 'hard';
 }
 
-const SAMPLE_PUZZLES = {
+const SAMPLE_PUZZLES: Record<'easy' | 'medium' | 'hard', Omit<Puzzle, 'difficulty'>> = {
   easy: {
     theme: "Animals",
     grid: [
@@ -82,6 +82,97 @@ const SAMPLE_PUZZLES = {
       { number: 4, direction: 'down', text: 'Flightless bird', answer: 'OSTRICH', startRow: 2, startCol: 1, length: 7 },
     ],
   },
+  medium: {
+    theme: "Colors",
+    grid: [
+      [
+        { letter: "", isBlack: false, number: 1, isAcrossStart: true, isDownStart: true, row: 0, col: 0 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 0, col: 1 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 0, col: 2 },
+        { letter: "", isBlack: false, number: 3, isAcrossStart: true, isDownStart: false, row: 0, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 0, col: 4 },
+      ],
+      [
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 1, col: 0 },
+        { letter: "", isBlack: true, number: null, isAcrossStart: false, isDownStart: false, row: 1, col: 1 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 1, col: 2 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 1, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 1, col: 4 },
+      ],
+      [
+        { letter: "", isBlack: false, number: 2, isAcrossStart: false, isDownStart: false, row: 2, col: 0 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: true, row: 2, col: 1 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 2, col: 2 },
+        { letter: "", isBlack: true, number: null, isAcrossStart: false, isDownStart: false, row: 2, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 2, col: 4 },
+      ],
+      [
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 0 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 1 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 2 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 4 },
+      ],
+      [
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 0 },
+        { letter: "", isBlack: true, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 1 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 2 },
+        { letter: "", isBlack: true, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 4 },
+      ],
+    ],
+    clues: [
+      { number: 1, direction: 'across', text: 'Primary color', answer: 'RED', startRow: 0, startCol: 0, length: 3 },
+      { number: 2, direction: 'down', text: 'Ocean color', answer: 'BLUE', startRow: 2, startCol: 0, length: 4 },
+      { number: 3, direction: 'across', text: 'Grass color', answer: 'GREEN', startRow: 0, startCol: 3, length: 5 },
+    ],
+  },
+  hard: {
+    theme: "Countries",
+    grid: [
+      [
+        { letter: "", isBlack: false, number: 1, isAcrossStart: true, isDownStart: true, row: 0, col: 0 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 0, col: 1 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 0, col: 2 },
+        { letter: "", isBlack: false, number: 2, isAcrossStart: true, isDownStart: false, row: 0, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 0, col: 4 },
+      ],
+      [
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 1, col: 0 },
+        { letter: "", isBlack: true, number: null, isAcrossStart: false, isDownStart: false, row: 1, col: 1 },
+        { letter: "", isBlack: false, number: 3, isAcrossStart: true, isDownStart: false, row: 1, col: 2 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 1, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 1, col: 4 },
+      ],
+      [
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 2, col: 0 },
+        { letter: "", isBlack: false, number: 4, isAcrossStart: false, isDownStart: true, row: 2, col: 1 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 2, col: 2 },
+        { letter: "", isBlack: true, number: null, isAcrossStart: false, isDownStart: false, row: 2, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 2, col: 4 },
+      ],
+      [
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 0 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 1 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 2 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 3, col: 4 },
+      ],
+      [
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 0 },
+        { letter: "", isBlack: true, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 1 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 2 },
+        { letter: "", isBlack: true, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 3 },
+        { letter: "", isBlack: false, number: null, isAcrossStart: false, isDownStart: false, row: 4, col: 4 },
+      ],
+    ],
+    clues: [
+      { number: 1, direction: 'across', text: 'Island nation', answer: 'JAPAN', startRow: 0, startCol: 0, length: 5 },
+      { number: 2, direction: 'across', text: 'European country', answer: 'FRANCE', startRow: 0, startCol: 3, length: 6 },
+      { number: 3, direction: 'across', text: 'African country', answer: 'EGYPT', startRow: 1, startCol: 2, length: 5 },
+      { number: 4, direction: 'down', text: 'South American country', answer: 'BRAZIL', startRow: 2, startCol: 1, length: 6 },
+    ],
+  },
 };
 
 export default function CrosswordPage() {
@@ -116,6 +207,7 @@ export default function CrosswordPage() {
     // Deep copy the puzzle
     const newPuzzle: Puzzle = {
       ...selectedPuzzle,
+      difficulty,
       grid: selectedPuzzle.grid.map(row =>
         row.map(cell => ({ ...cell, letter: "" }))
       ),

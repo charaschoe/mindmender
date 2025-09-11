@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import { getUserStats, getDetailedStats, getWeeklyProgress } from "@/lib/scoring";
+import { getUserStats } from "@/lib/scoring";
 import Sidebar from "@/components/Sidebar";
 import GlassCard from "@/components/GlassCard";
 
@@ -24,7 +24,6 @@ export default function LeaderboardPage() {
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 	const [user, setUser] = useState<{ email?: string; id?: string } | null>(null);
 	const [stats] = useState(getUserStats());
-	const [detailedStats] = useState(getDetailedStats());
 	const [timeFrame, setTimeFrame] = useState<TimeFrame>('weekly');
 	const [gameFilter, setGameFilter] = useState<GameFilter>('all');
 	const router = useRouter();
@@ -64,7 +63,7 @@ export default function LeaderboardPage() {
 		];
 
 		// Add current user if they have played games
-		if (stats.totalGamesPlayed > 0) {
+		if (stats.totalGamesPlayed > 0 && user) {
 			const userScore = Math.max(...Object.values(stats.bestScores)) * stats.totalGamesPlayed;
 			const userRank = Math.floor(Math.random() * 15) + 8; // Random rank between 8-22
 
@@ -417,7 +416,7 @@ export default function LeaderboardPage() {
 							Your Weekly Activity
 						</h2>
 						<div className="grid grid-cols-7 gap-4">
-							{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, index) => {
+							{['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, _) => {
 								const activity = Math.floor(Math.random() * 10); // Mock data
 								return (
 									<div key={day} className="text-center">

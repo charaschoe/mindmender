@@ -43,7 +43,8 @@ const STORAGE_KEYS = {
 
 // XP System
 export function calculateXP(score: GameScore): number {
-	let baseXP = score.score;
+	console.log("[DEBUG] calculateXP called with score:", score);
+	const baseXP = score.score;
 
 	// Difficulty multiplier
 	const difficultyMultiplier =

@@ -26,7 +26,7 @@ export default function SettingsPage() {
 		getNotificationSettings()
 	);
 	const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
-	const [streakData, setStreakData] = useState(() => getUserStats());
+	const [streakData] = useState(() => getUserStats());
 	const router = useRouter();
 
 	useEffect(() => {

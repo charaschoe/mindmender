@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 import GlassCard from "./GlassCard";
-import { getUserStats, getStreakMotivation } from "@/lib/scoring";
+import { getUserStats } from "@/lib/scoring";
 import { getNotificationSettings } from "@/lib/notifications";
 
 interface SidebarProps {

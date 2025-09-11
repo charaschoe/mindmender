@@ -19,7 +19,6 @@ export interface StreakReminder {
 }
 
 const STORAGE_KEY = "mindmender_notifications";
-const STREAK_STORAGE_KEY = "mindmender_streak_reminders";
 
 export function getNotificationSettings(): NotificationSettings {
   try {
@@ -188,7 +187,8 @@ function getStreakData() {
   };
 }
 
-function saveStreakData(data: any): void {
+function saveStreakData(data: { currentStreak: number; longestStreak: number; lastPlayed: string | null }): void {
+	console.log("[DEBUG] saveStreakData called with data:", data);
   try {
     localStorage.setItem("mindmender_stats", JSON.stringify(data));
   } catch (error) {
