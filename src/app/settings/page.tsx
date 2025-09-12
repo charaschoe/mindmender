@@ -2,7 +2,14 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { getBrowserSupabase } from "@/lib/supabase/client";
-import { getNotificationSettings, saveNotificationSettings, requestNotificationPermission, initializeNotifications, getStreakMotivation, getNextMilestone } from "@/lib/notifications";
+import {
+	getNotificationSettings,
+	saveNotificationSettings,
+	requestNotificationPermission,
+	initializeNotifications,
+	getStreakMotivation,
+	getNextMilestone,
+} from "@/lib/notifications";
 import { getUserStats } from "@/lib/scoring";
 import Sidebar from "@/components/Sidebar";
 import GlassCard from "@/components/GlassCard";
@@ -25,7 +32,8 @@ export default function SettingsPage() {
 	const [notificationSettings, setNotificationSettings] = useState(() =>
 		getNotificationSettings()
 	);
-	const [notificationPermission, setNotificationPermission] = useState<NotificationPermission>('default');
+	const [notificationPermission, setNotificationPermission] =
+		useState<NotificationPermission>("default");
 	const [streakData] = useState(() => getUserStats());
 	const router = useRouter();
 
@@ -42,7 +50,7 @@ export default function SettingsPage() {
 			});
 
 		// Check notification permission
-		if ('Notification' in window) {
+		if ("Notification" in window) {
 			setNotificationPermission(Notification.permission);
 		}
 	}, [router]);
@@ -85,8 +93,8 @@ export default function SettingsPage() {
 		const permission = await requestNotificationPermission();
 		setNotificationPermission(permission);
 
-		if (permission === 'granted') {
-			handleNotificationChange('enabled', true);
+		if (permission === "granted") {
+			handleNotificationChange("enabled", true);
 		}
 	};
 
@@ -140,15 +148,24 @@ export default function SettingsPage() {
 					<GlassCard className="p-6 bg-gradient-to-r from-orange-500/20 to-red-500/20 border-orange-500/30">
 						<div className="flex items-center justify-between">
 							<div>
-								<h3 className="text-xl font-bold text-white mb-1">🔥 Streak Status</h3>
-								<p className="text-white/90">{streakMotivation}</p>
+								<h3 className="text-xl font-bold text-white mb-1">
+									🔥 Streak Status
+								</h3>
+								<p className="text-white/90">
+									{streakMotivation}
+								</p>
 								<p className="text-white/70 text-sm mt-1">
-									Next milestone: {nextMilestone.milestone} days ({nextMilestone.daysLeft} days to go!)
+									Next milestone: {nextMilestone.milestone}{" "}
+									days ({nextMilestone.daysLeft} days to go!)
 								</p>
 							</div>
 							<div className="text-right">
-								<div className="text-3xl font-bold text-white">{streakData.currentStreak}</div>
-								<div className="text-white/70 text-sm">Current Streak</div>
+								<div className="text-3xl font-bold text-white">
+									{streakData.currentStreak}
+								</div>
+								<div className="text-white/70 text-sm">
+									Current Streak
+								</div>
 							</div>
 						</div>
 					</GlassCard>
@@ -179,10 +196,11 @@ export default function SettingsPage() {
 							Notifications & Reminders
 						</h2>
 
-						{notificationPermission !== 'granted' && (
+						{notificationPermission !== "granted" && (
 							<div className="mb-6 p-4 bg-blue-500/20 border border-blue-500/30 rounded-lg">
 								<p className="text-blue-200 mb-3">
-									Enable notifications to get daily reminders and streak alerts!
+									Enable notifications to get daily reminders
+									and streak alerts!
 								</p>
 								<button
 									onClick={requestNotificationAccess}
@@ -196,16 +214,25 @@ export default function SettingsPage() {
 						<div className="space-y-6">
 							<label className="flex items-center justify-between">
 								<div>
-									<span className="text-white font-medium">Push Notifications</span>
-									<p className="text-white/60 text-sm">Receive notifications in your browser</p>
+									<span className="text-white font-medium">
+										Push Notifications
+									</span>
+									<p className="text-white/60 text-sm">
+										Receive notifications in your browser
+									</p>
 								</div>
 								<input
 									type="checkbox"
 									checked={notificationSettings.enabled}
 									onChange={(e) =>
-										handleNotificationChange("enabled", e.target.checked)
+										handleNotificationChange(
+											"enabled",
+											e.target.checked
+										)
 									}
-									disabled={notificationPermission !== 'granted'}
+									disabled={
+										notificationPermission !== "granted"
+									}
 									className="w-5 h-5 text-blue-600 bg-white/10 border-white/20 rounded focus:ring-2 focus:ring-white/40 disabled:opacity-50"
 								/>
 							</label>
@@ -214,12 +241,19 @@ export default function SettingsPage() {
 								<label className="block text-white font-medium mb-2">
 									Daily Reminder Time
 								</label>
-								<p className="text-white/60 text-sm mb-3">When should we remind you to play?</p>
+								<p className="text-white/60 text-sm mb-3">
+									When should we remind you to play?
+								</p>
 								<input
 									type="time"
-									value={notificationSettings.dailyReminderTime}
+									value={
+										notificationSettings.dailyReminderTime
+									}
 									onChange={(e) =>
-										handleNotificationChange("dailyReminderTime", e.target.value)
+										handleNotificationChange(
+											"dailyReminderTime",
+											e.target.value
+										)
 									}
 									disabled={!notificationSettings.enabled}
 									className="px-4 py-3 bg-white/10 border border-white/20 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-white/40 disabled:opacity-50"
@@ -228,14 +262,24 @@ export default function SettingsPage() {
 
 							<label className="flex items-center justify-between">
 								<div>
-									<span className="text-white font-medium">Streak Reminders</span>
-									<p className="text-white/60 text-sm">Get notified when your streak is in danger</p>
+									<span className="text-white font-medium">
+										Streak Reminders
+									</span>
+									<p className="text-white/60 text-sm">
+										Get notified when your streak is in
+										danger
+									</p>
 								</div>
 								<input
 									type="checkbox"
-									checked={notificationSettings.streakReminders}
+									checked={
+										notificationSettings.streakReminders
+									}
 									onChange={(e) =>
-										handleNotificationChange("streakReminders", e.target.checked)
+										handleNotificationChange(
+											"streakReminders",
+											e.target.checked
+										)
 									}
 									disabled={!notificationSettings.enabled}
 									className="w-5 h-5 text-blue-600 bg-white/10 border-white/20 rounded focus:ring-2 focus:ring-white/40 disabled:opacity-50"
@@ -244,14 +288,24 @@ export default function SettingsPage() {
 
 							<label className="flex items-center justify-between">
 								<div>
-									<span className="text-white font-medium">Achievement Notifications</span>
-									<p className="text-white/60 text-sm">Celebrate when you unlock new achievements</p>
+									<span className="text-white font-medium">
+										Achievement Notifications
+									</span>
+									<p className="text-white/60 text-sm">
+										Celebrate when you unlock new
+										achievements
+									</p>
 								</div>
 								<input
 									type="checkbox"
-									checked={notificationSettings.achievementNotifications}
+									checked={
+										notificationSettings.achievementNotifications
+									}
 									onChange={(e) =>
-										handleNotificationChange("achievementNotifications", e.target.checked)
+										handleNotificationChange(
+											"achievementNotifications",
+											e.target.checked
+										)
 									}
 									disabled={!notificationSettings.enabled}
 									className="w-5 h-5 text-blue-600 bg-white/10 border-white/20 rounded focus:ring-2 focus:ring-white/40 disabled:opacity-50"
@@ -260,14 +314,22 @@ export default function SettingsPage() {
 
 							<label className="flex items-center justify-between">
 								<div>
-									<span className="text-white font-medium">Weekly Summary</span>
-									<p className="text-white/60 text-sm">Receive a summary of your weekly progress</p>
+									<span className="text-white font-medium">
+										Weekly Summary
+									</span>
+									<p className="text-white/60 text-sm">
+										Receive a summary of your weekly
+										progress
+									</p>
 								</div>
 								<input
 									type="checkbox"
 									checked={notificationSettings.weeklySummary}
 									onChange={(e) =>
-										handleNotificationChange("weeklySummary", e.target.checked)
+										handleNotificationChange(
+											"weeklySummary",
+											e.target.checked
+										)
 									}
 									disabled={!notificationSettings.enabled}
 									className="w-5 h-5 text-blue-600 bg-white/10 border-white/20 rounded focus:ring-2 focus:ring-white/40 disabled:opacity-50"
@@ -318,8 +380,12 @@ export default function SettingsPage() {
 
 							<label className="flex items-center justify-between">
 								<div>
-									<span className="text-white font-medium">Sound Effects</span>
-									<p className="text-white/60 text-sm">Play sounds for game interactions</p>
+									<span className="text-white font-medium">
+										Sound Effects
+									</span>
+									<p className="text-white/60 text-sm">
+										Play sounds for game interactions
+									</p>
 								</div>
 								<input
 									type="checkbox"
