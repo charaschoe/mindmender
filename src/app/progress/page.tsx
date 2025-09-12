@@ -404,12 +404,7 @@ export default function ProgressPage() {
 											<div
 												className="bg-blue-400 h-2 rounded-full transition-all"
 												style={{
-													width: `${
-														(achievement.progress /
-															(achievement.progress /
-															(achievement.maxProgress ?? 1)) *
-														100
-													}%`,
+													width: `${((achievement.progress || 0) / (achievement.maxProgress ?? 1)) * 100}%`,
 												}}
 											/>
 										</div>
