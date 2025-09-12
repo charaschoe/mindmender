@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { saveScore } from "@/lib/scoring";
 import { useGameAuth } from "@/hooks/useGameAuth";
 import { useDailyRandom } from "@/hooks/useDailyRandom";
@@ -96,6 +96,7 @@ export default function WordSearchPage() {
 		endTime: null,
 		gameComplete: false,
 	});
+	const [message, setMessage] = useState("");
 
 	// Initialize game
 	useEffect(() => {
@@ -349,7 +350,7 @@ export default function WordSearchPage() {
 				);
 				const score = calculateScore(timeTaken, gameState.words.length);
 
-				const success = await saveScore({
+				const success = saveScore({
 					gameType: "word-search",
 					score,
 					level: 1,
@@ -443,9 +444,10 @@ export default function WordSearchPage() {
 						))}
 					</div>
 					<p className="text-white/60">
-						{gameState.gameComplete
-							? `Completed in ${formatTime(elapsedTime)}`
-							: `Time: ${formatTime(elapsedTime)}`}
+						{message ||
+							(gameState.gameComplete
+								? `Completed in ${formatTime(elapsedTime)}`
+								: `Time: ${formatTime(elapsedTime)}`)}
 					</p>
 				</header>
 

@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { saveScore } from "@/lib/scoring";
 import { useGameAuth } from "@/hooks/useGameAuth";
 import { useDailyRandom } from "@/hooks/useDailyRandom";

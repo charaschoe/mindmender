@@ -406,7 +406,8 @@ export default function ProgressPage() {
 												style={{
 													width: `${
 														(achievement.progress /
-															achievement.maxProgress) *
+															(achievement.progress /
+															(achievement.maxProgress ?? 1)) *
 														100
 													}%`,
 												}}

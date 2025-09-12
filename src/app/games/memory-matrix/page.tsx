@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useCallback } from "react";
 import { saveScore } from "@/lib/scoring";
 import { useGameAuth } from "@/hooks/useGameAuth";
 import { useDailyRandom } from "@/hooks/useDailyRandom";
@@ -28,7 +28,7 @@ export default function MemoryMatrixPage() {
 		[difficultyState.currentDifficulty]
 	);
 
-	const [gridSize] = useState(difficultySettings.gridSize || 4);
+	const [gridSize] = useState<number>(Number(difficultySettings.gridSize || 4));
 	const [sequence, setSequence] = useState<number[]>([]);
 	const [userSequence, setUserSequence] = useState<number[]>([]);
 	const [showingSequence, setShowingSequence] = useState(true);
@@ -37,38 +37,38 @@ export default function MemoryMatrixPage() {
 	const [activeCell, setActiveCell] = useState<number | null>(null);
 	const [gameOver, setGameOver] = useState(false);
 
-	useEffect(() => {
-		generateNewSequence();
-	}, [rand, level]);
-
-	const generateNewSequence = () => {
-		const totalCells = gridSize * gridSize;
-		const sequenceLength = Math.min(
-			difficultySettings.sequenceLength || level + 2,
-			totalCells
-		);
-		const newSequence: number[] = [];
-		const used = new Set<number>();
-
-		while (newSequence.length < sequenceLength) {
-			const cell = Math.floor(rand() * totalCells);
-			if (!used.has(cell)) {
-				used.add(cell);
-				newSequence.push(cell);
+	
+		const generateNewSequence = useCallback(() => {
+			const totalCells = gridSize * gridSize;
+			const sequenceLength = Math.min(
+				Number(difficultySettings.sequenceLength || level + 2),
+				totalCells
+			);
+			const newSequence: number[] = [];
+			const used = new Set<number>();
+	
+			while (newSequence.length < sequenceLength) {
+				const cell = Math.floor(rand() * totalCells);
+				if (!used.has(cell)) {
+					used.add(cell);
+					newSequence.push(cell);
+				}
 			}
-		}
-
-		setSequence(newSequence);
-		setUserSequence([]);
-		setShowingSequence(true);
-		setMessage("Watch the pattern");
-		setActiveCell(null);
-		setGameOver(false);
-
-		// Show sequence
-		showSequence(newSequence);
-	};
-
+	
+			setSequence(newSequence);
+			setUserSequence([]);
+			setShowingSequence(true);
+			setMessage("Watch the pattern");
+			setActiveCell(null);
+			setGameOver(false);
+	
+			// Show sequence
+			showSequence(newSequence);
+		}, [gridSize, difficultySettings, level, rand]);
+	
+		useEffect(() => {
+			generateNewSequence();
+		}, [rand, level, generateNewSequence]);
 	const showSequence = (seq: number[]) => {
 		let index = 0;
 		const showNext = () => {
