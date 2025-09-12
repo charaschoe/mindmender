@@ -357,61 +357,72 @@ export default function ProgressPage() {
 						Achievements
 					</h2>
 					<div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-						{achievements.map((achievement) => (
-							<div
-								key={achievement.id}
-								className={`p-4 rounded-lg border-2 transition-all ${
-									achievement.unlocked
-										? "border-green-400 bg-green-400/20"
-										: "border-white/20 bg-white/10"
-								}`}
-							>
-								<div className="flex items-center gap-3 mb-2">
-									<div className="text-2xl">
-										{achievement.icon}
-									</div>
-									<div>
-										<div
-											className={`font-semibold ${
-												achievement.unlocked
-													? "text-white"
-													: "text-white/50"
-											}`}
-										>
-											{achievement.title}
+						{achievements.map((achievement) => {
+							const progressPercentage = Math.min(
+								100,
+								Math.max(
+									0,
+									((achievement.progress ?? 0) /
+										(achievement.maxProgress ?? 1)) *
+										100
+								)
+							);
+							return (
+								<div
+									key={achievement.id}
+									className={`p-4 rounded-lg border-2 transition-all ${
+										achievement.unlocked
+											? "border-green-400 bg-green-400/20"
+											: "border-white/20 bg-white/10"
+									}`}
+								>
+									<div className="flex items-center gap-3 mb-2">
+										<div className="text-2xl">
+											{achievement.icon}
 										</div>
-										<div
-											className={`text-sm ${
-												achievement.unlocked
-													? "text-white/70"
-													: "text-white/40"
-											}`}
-										>
-											{achievement.description}
-										</div>
-									</div>
-								</div>
-								{achievement.progress !== undefined && (
-									<div className="mt-2">
-										<div className="flex justify-between text-xs text-white/60 mb-1">
-											<span>Progress</span>
-											<span>
-												{achievement.progress}/
-												{achievement.maxProgress}
-											</span>
-										</div>
-										<div className="w-full bg-white/20 rounded-full h-2">
+										<div>
 											<div
-												className="bg-blue-400 h-2 rounded-full transition-all"
-												style={{
-													width: `${((achievement.progress || 0) / (achievement.maxProgress ?? 1)) * 100}%`,
-												}}
-											/>
+												className={`font-semibold ${
+													achievement.unlocked
+														? "text-white"
+														: "text-white/50"
+												}`}
+											>
+												{achievement.title}
+											</div>
+											<div
+												className={`text-sm ${
+													achievement.unlocked
+														? "text-white/70"
+														: "text-white/40"
+												}`}
+											>
+												{achievement.description}
+											</div>
 										</div>
 									</div>
-								)}
-							</div>
-						))}
+									{achievement.progress !== undefined && (
+										<div className="mt-2">
+											<div className="flex justify-between text-xs text-white/60 mb-1">
+												<span>Progress</span>
+												<span>
+													{achievement.progress}/
+													{achievement.maxProgress}
+												</span>
+											</div>
+											<div className="w-full bg-white/20 rounded-full h-2">
+												<div
+													className="bg-blue-400 h-2 rounded-full transition-all"
+													style={{
+														width: `${progressPercentage}%`,
+													}}
+												/>
+											</div>
+										</div>
+									)}
+								</div>
+							);
+						})}
 					</div>
 				</GlassCard>
 			</div>

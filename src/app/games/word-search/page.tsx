@@ -303,7 +303,7 @@ export default function WordSearchPage() {
 		}));
 	};
 
-	const handleCellMouseUp = () => {
+	const handleCellMouseUp = async () => {
 		if (!gameState.isSelecting || gameState.gameComplete) return;
 
 		const selectedWord = gameState.selectedCells
@@ -350,7 +350,7 @@ export default function WordSearchPage() {
 				);
 				const score = calculateScore(timeTaken, gameState.words.length);
 
-				const success = saveScore({
+				const success = await saveScore({
 					gameType: "word-search",
 					score,
 					level: 1,
