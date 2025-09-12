@@ -17,17 +17,20 @@ import GlassCard from "@/components/GlassCard";
 export default function SettingsPage() {
 	const [isSidebarOpen, setIsSidebarOpen] = useState(false);
 	const [user, setUser] = useState<{ email?: string } | null>(null);
-	const [settings, setSettings] = useState({
-		notifications: true,
-		darkMode: true,
-		soundEffects: true,
-		difficulty: "medium",
-		reminderTime: "09:00",
-		accessibility: {
-			highContrast: false,
-			largeText: false,
-			reducedMotion: false,
-		},
+	const [settings, setSettings] = useState(() => {
+		const saved = localStorage.getItem('mindmender-settings');
+		return saved ? JSON.parse(saved) : {
+			notifications: true,
+			darkMode: true,
+			soundEffects: true,
+			difficulty: "medium",
+			reminderTime: "09:00",
+			accessibility: {
+				highContrast: false,
+				largeText: false,
+				reducedMotion: false,
+			},
+		};
 	});
 	const [notificationSettings, setNotificationSettings] = useState(() =>
 		getNotificationSettings()
@@ -53,6 +56,15 @@ export default function SettingsPage() {
 		if ("Notification" in window) {
 			setNotificationPermission(Notification.permission);
 		}
+
+		// Apply saved theme settings
+		const savedSettings = localStorage.getItem('mindmender-settings');
+		if (savedSettings) {
+			const parsed = JSON.parse(savedSettings);
+			setSettings(parsed);
+			applyThemeSettings(parsed.darkMode, 'darkMode');
+			applyThemeSettings(parsed.accessibility, 'accessibility');
+		}
 	}, [router]);
 
 	const handleSignOut = async () => {
@@ -62,20 +74,49 @@ export default function SettingsPage() {
 	};
 
 	const handleSettingChange = (key: string, value: string | boolean) => {
-		setSettings((prev) => ({
-			...prev,
-			[key]: value,
-		}));
+		setSettings((prev) => {
+			const newSettings = {
+				...prev,
+				[key]: value,
+			};
+			localStorage.setItem('mindmender-settings', JSON.stringify(newSettings));
+			return newSettings;
+		});
+		applyThemeSettings(value, key);
+	};
+
+	const applyThemeSettings = (value: string | boolean, key: string) => {
+		const html = document.documentElement;
+		if (key === 'darkMode') {
+			if (value) {
+				html.classList.add('dark');
+			} else {
+				html.classList.remove('dark');
+			}
+		} else if (key === 'accessibility') {
+			const acc = settings.accessibility;
+			if (acc.highContrast) html.classList.add('high-contrast');
+			else html.classList.remove('high-contrast');
+			if (acc.largeText) html.classList.add('large-text');
+			else html.classList.remove('large-text');
+			if (acc.reducedMotion) html.classList.add('reduced-motion');
+			else html.classList.remove('reduced-motion');
+		}
 	};
 
 	const handleAccessibilityChange = (key: string, value: boolean) => {
-		setSettings((prev) => ({
-			...prev,
-			accessibility: {
-				...prev.accessibility,
-				[key]: value,
-			},
-		}));
+		setSettings((prev) => {
+			const newSettings = {
+				...prev,
+				accessibility: {
+					...prev.accessibility,
+					[key]: value,
+				},
+			};
+			localStorage.setItem('mindmender-settings', JSON.stringify(newSettings));
+			return newSettings;
+		});
+		applyThemeSettings(value, 'accessibility');
 	};
 
 	const handleNotificationChange = (key: string, value: string | boolean) => {
@@ -339,68 +380,98 @@ export default function SettingsPage() {
 					</GlassCard>
 
 					{/* Game Settings */}
-					<GlassCard className="p-6">
-						<h2 className="text-2xl font-bold text-white mb-6">
-							Game Preferences
-						</h2>
-						<div className="space-y-6">
-							<div>
-								<label className="block text-white font-medium mb-3">
-									Default Difficulty Level
-								</label>
-								<div className="flex space-x-4">
-									{["easy", "medium", "hard"].map((level) => (
-										<label
-											key={level}
-											className="flex items-center"
-										>
-											<input
-												type="radio"
-												name="difficulty"
-												value={level}
-												checked={
-													settings.difficulty ===
-													level
-												}
-												onChange={(e) =>
-													handleSettingChange(
-														"difficulty",
-														e.target.value
-													)
-												}
-												className="mr-2 focus:ring-2 focus:ring-white/40"
-											/>
-											<span className="text-white capitalize">
-												{level}
-											</span>
-										</label>
-									))}
-								</div>
-							</div>
-
-							<label className="flex items-center justify-between">
+						<GlassCard className="p-6 glass">
+							<h2 className="text-2xl font-bold glass-secondary mb-6">
+								Game Preferences
+							</h2>
+							<div className="space-y-6">
 								<div>
-									<span className="text-white font-medium">
-										Sound Effects
-									</span>
-									<p className="text-white/60 text-sm">
-										Play sounds for game interactions
-									</p>
+									<label className="block glass-secondary font-medium mb-3">
+										Default Difficulty Level
+									</label>
+									<div className="flex space-x-4">
+										{["easy", "medium", "hard"].map((level) => (
+											<label
+												key={level}
+												className="flex items-center"
+											>
+												<input
+													type="radio"
+													name="difficulty"
+													value={level}
+													checked={
+														settings.difficulty ===
+														level
+													}
+													onChange={(e) =>
+														handleSettingChange(
+															"difficulty",
+															e.target.value
+														)
+													}
+													className="mr-2 focus:ring-2 focus:ring-white/40"
+												/>
+												<span className="glass-secondary capitalize">
+													{level}
+												</span>
+											</label>
+										))}
+									</div>
 								</div>
-								<input
-									type="checkbox"
-									checked={settings.soundEffects}
-									onChange={(e) =>
-										handleSettingChange(
-											"soundEffects",
-											e.target.checked
-										)
-									}
-									className="w-5 h-5 text-blue-600 bg-white/10 border-white/20 rounded focus:ring-2 focus:ring-white/40"
-								/>
-							</label>
-						</div>
-					</GlassCard>
+				
+								<label className="flex items-center justify-between">
+									<div>
+										<span className="glass-secondary font-medium">
+											Sound Effects
+										</span>
+										<p className="glass-secondary text-sm">
+											Play sounds for game interactions
+										</p>
+									</div>
+									<input
+										type="checkbox"
+										checked={settings.soundEffects}
+										onChange={(e) =>
+											handleSettingChange(
+												"soundEffects",
+												e.target.checked
+											)
+										}
+										className="w-5 h-5 text-blue-600 bg-white/10 border-white/20 rounded focus:ring-2 focus:ring-white/40"
+									/>
+								</label>
+							</div>
+						</GlassCard>
+				
+						{/* Theme Settings */}
+						<GlassCard className="p-6 glass">
+							<h2 className="text-2xl font-bold glass-secondary mb-6">
+								Appearance
+							</h2>
+							<div className="space-y-4">
+								<label className="flex items-center justify-between">
+									<div>
+										<span className="glass-secondary font-medium">
+											Dark Mode
+										</span>
+										<p className="glass-secondary text-sm">
+											Switch to dark theme
+										</p>
+									</div>
+									<input
+										type="checkbox"
+										checked={settings.darkMode}
+										onChange={(e) =>
+											handleSettingChange(
+												"darkMode",
+												e.target.checked
+											)
+										}
+										className="w-5 h-5 text-blue-600 bg-white/10 border-white/20 rounded focus:ring-2 focus:ring-white/40"
+									/>
+								</label>
+							</div>
+						</GlassCard>
 
 					{/* Accessibility Settings */}
 					<GlassCard className="p-6">

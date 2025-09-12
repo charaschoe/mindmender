@@ -1,3 +1,5 @@
+import { getBrowserSupabase } from "@/lib/supabase/client";
+
 // Local storage based scoring system with optional Supabase sync
 export interface GameScore {
 	gameType:
@@ -111,16 +113,44 @@ export function getLevelProgress(
 	return { currentLevelXP, nextLevelXP, progressPercent };
 }
 
-export function saveScore(score: GameScore): void {
+export async function saveScore(score: GameScore): Promise<boolean> {
 	try {
+		// Always save locally
 		const existingScores = getScores();
 		const newScores = [...existingScores, score];
 		localStorage.setItem(STORAGE_KEYS.SCORES, JSON.stringify(newScores));
 
 		// Update user stats with XP
 		updateUserStats(score);
+
+		// Try Supabase sync if userId present
+		if (score.userId) {
+			const supabase = getBrowserSupabase();
+			const { error: supabaseError } = await supabase
+				.from("scores")
+				.insert(score);
+			if (supabaseError) {
+				console.error("Supabase save failed:", supabaseError);
+				// Still return true as local save succeeded
+			}
+		}
+
+		return true;
 	} catch (error) {
 		console.error("Failed to save score:", error);
+		// Fallback: ensure local save
+		try {
+			const existingScores = getScores();
+			const newScores = [...existingScores, score];
+			localStorage.setItem(
+				STORAGE_KEYS.SCORES,
+				JSON.stringify(newScores)
+			);
+			updateUserStats(score);
+		} catch (localError) {
+			console.error("Local fallback failed:", localError);
+		}
+		return false;
 	}
 }
 

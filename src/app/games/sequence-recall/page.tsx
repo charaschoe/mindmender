@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { createDailyRandom } from "@/lib/prng";
-import { getBrowserSupabase } from "@/lib/supabase/client";
 import { saveScore } from "@/lib/scoring";
+import { useGameAuth } from "@/hooks/useGameAuth";
+import { useDailyRandom } from "@/hooks/useDailyRandom";
 import GlassCard from "@/components/GlassCard";
 
 export const dynamic = "force-dynamic";
@@ -10,16 +10,8 @@ export const dynamic = "force-dynamic";
 const colors = ["#EF4444", "#10B981", "#3B82F6", "#F59E0B"]; // red, green, blue, yellow
 
 export default function SequenceRecallPage() {
-	const supabase = useMemo(() => getBrowserSupabase(), []);
-	const [userId, setUserId] = useState<string | null>(null);
-	useEffect(() => {
-		supabase.auth
-			.getUser()
-			.then((res: { data: { user: { id: string } | null } }) =>
-				setUserId(res.data.user?.id ?? null)
-			);
-	}, [supabase]);
-	const rand = useMemo(() => createDailyRandom(userId), [userId]);
+	const { userId, isLoading, error } = useGameAuth();
+	const rand = useDailyRandom(userId);
 
 	const [sequence, setSequence] = useState<number[]>([]);
 	const [inputIndex, setInputIndex] = useState(0);

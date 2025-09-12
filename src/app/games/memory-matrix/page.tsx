@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { createDailyRandom } from "@/lib/prng";
-import { getBrowserSupabase } from "@/lib/supabase/client";
 import { saveScore } from "@/lib/scoring";
+import { useGameAuth } from "@/hooks/useGameAuth";
+import { useDailyRandom } from "@/hooks/useDailyRandom";
 import {
 	getDifficultyState,
 	updateDifficulty,
@@ -13,16 +13,8 @@ import GlassCard from "@/components/GlassCard";
 export const dynamic = "force-dynamic";
 
 export default function MemoryMatrixPage() {
-	const supabase = useMemo(() => getBrowserSupabase(), []);
-	const [userId, setUserId] = useState<string | null>(null);
-	useEffect(() => {
-		supabase.auth
-			.getUser()
-			.then((res: { data: { user: { id: string } | null } }) =>
-				setUserId(res.data.user?.id ?? null)
-			);
-	}, [supabase]);
-	const rand = useMemo(() => createDailyRandom(userId), [userId]);
+	const { userId, isLoading, error } = useGameAuth();
+	const rand = useDailyRandom(userId);
 
 	const [difficultyState, setDifficultyState] = useState(() =>
 		getDifficultyState("memory-matrix")
@@ -95,7 +87,7 @@ export default function MemoryMatrixPage() {
 		setTimeout(showNext, 1000);
 	};
 
-	const handleCellClick = (cellIndex: number) => {
+	const handleCellClick = async (cellIndex: number) => {
 		if (showingSequence || gameOver) return;
 
 		const newUserSequence = [...userSequence, cellIndex];
@@ -110,26 +102,41 @@ export default function MemoryMatrixPage() {
 				`Incorrect! You reached level ${level}. Try again tomorrow!`
 			);
 
-			// Update adaptive difficulty
-			const performance = {
-				gameType: "memory-matrix",
-				score: level,
-				level: level,
-				accuracy: (expectedIndex / sequence.length) * 100,
-				completed: false,
-				timestamp: new Date().toISOString(),
-			};
-			const newState = updateDifficulty("memory-matrix", performance);
-			setDifficultyState(newState);
+			// Update adaptive difficulty with try-catch
+			try {
+				const performance = {
+					gameType: "memory-matrix" as const,
+					score: level,
+					level: level,
+					accuracy: (expectedIndex / sequence.length) * 100,
+					completed: false,
+					timestamp: new Date().toISOString(),
+				};
+				const newState = updateDifficulty("memory-matrix", performance);
+				setDifficultyState(newState);
+			} catch (e) {
+				console.error("Difficulty update failed:", e);
+				setDifficultyState({
+					...difficultyState,
+					currentDifficulty: "easy",
+				});
+				setMessage("Fallback zu easy Difficulty");
+			}
 
-			saveScore({
-				gameType: "memory-matrix",
+			const scoreData = {
+				gameType: "memory-matrix" as const,
 				score: level,
 				level: level,
 				accuracy: (expectedIndex / sequence.length) * 100,
 				timestamp: new Date().toISOString(),
 				userId: userId || undefined,
-			});
+			};
+			const success = await saveScore(scoreData);
+			setMessage(
+				success
+					? "Score gespeichert"
+					: "Score lokal gespeichert – Sync später"
+			);
 			return;
 		}
 
@@ -139,17 +146,41 @@ export default function MemoryMatrixPage() {
 			setLevel((prev: number) => prev + 1);
 			setMessage(`Great! Level ${level + 1} coming up...`);
 
-			// Update adaptive difficulty
-			const performance = {
-				gameType: "memory-matrix",
+			// Update adaptive difficulty with try-catch
+			try {
+				const performance = {
+					gameType: "memory-matrix" as const,
+					score: level + 1,
+					level: level + 1,
+					accuracy: 100,
+					completed: true,
+					timestamp: new Date().toISOString(),
+				};
+				const newState = updateDifficulty("memory-matrix", performance);
+				setDifficultyState(newState);
+			} catch (e) {
+				console.error("Difficulty update failed:", e);
+				setDifficultyState({
+					...difficultyState,
+					currentDifficulty: "easy",
+				});
+				setMessage("Fallback zu easy Difficulty");
+			}
+
+			const scoreData = {
+				gameType: "memory-matrix" as const,
 				score: level + 1,
 				level: level + 1,
 				accuracy: 100,
-				completed: true,
 				timestamp: new Date().toISOString(),
+				userId: userId || undefined,
 			};
-			const newState = updateDifficulty("memory-matrix", performance);
-			setDifficultyState(newState);
+			const success = await saveScore(scoreData);
+			setMessage(
+				success
+					? "Score gespeichert"
+					: "Score lokal gespeichert – Sync später"
+			);
 
 			setTimeout(() => {
 				generateNewSequence();
@@ -169,7 +200,7 @@ export default function MemoryMatrixPage() {
 			cells.push(
 				<button
 					key={i}
-					onClick={() => handleCellClick(i)}
+					onClick={async () => await handleCellClick(i)}
 					className={`
 						w-16 h-16 border-2 rounded-lg transition-all duration-200
 						${
@@ -189,6 +220,30 @@ export default function MemoryMatrixPage() {
 		}
 		return cells;
 	};
+
+	if (isLoading) {
+		return (
+			<div className="min-h-screen flex items-center justify-center">
+				<div className="text-white text-xl">Lade...</div>
+			</div>
+		);
+	}
+
+	if (error) {
+		return (
+			<div className="min-h-screen flex items-center justify-center">
+				<GlassCard className="p-6 text-center">
+					<h1 className="text-2xl font-bold text-white mb-2">
+						{error.type === "auth"
+							? "Auth-Fehler"
+							: "Netzwerk-Fehler"}
+					</h1>
+					<p className="text-white/80">{error.message}</p>
+					<p className="text-white/60 mt-2">Spiele offline</p>
+				</GlassCard>
+			</div>
+		);
+	}
 
 	return (
 		<div className="min-h-screen p-6">

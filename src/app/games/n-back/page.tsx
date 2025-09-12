@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { createDailyRandom } from "@/lib/prng";
-import { getBrowserSupabase } from "@/lib/supabase/client";
 import { saveScore } from "@/lib/scoring";
+import { useGameAuth } from "@/hooks/useGameAuth";
+import { useDailyRandom } from "@/hooks/useDailyRandom";
 import { trackComponentLoad, trackGamePerformance } from "@/lib/performance";
 import GlassCard from "@/components/GlassCard";
 
@@ -22,8 +22,7 @@ type GameState = {
 const stimuli = ["A", "B", "C", "D", "E", "F", "G", "H"]; // Simple letters for N-Back
 
 export default function NBackPage() {
-	const supabase = useMemo(() => getBrowserSupabase(), []);
-	const [userId, setUserId] = useState<string | null>(null);
+	const { userId, isLoading, error } = useGameAuth();
 
 	// Performance tracking
 	const endComponentLoad = trackComponentLoad("NBackGame");
@@ -31,15 +30,12 @@ export default function NBackPage() {
 	const trackGameEnd = trackGamePerformance("n-back", "game_complete");
 
 	useEffect(() => {
-		supabase.auth
-			.getUser()
-			.then((res: { data: { user: { id: string } | null } }) => {
-				setUserId(res.data.user?.id ?? null);
-				endComponentLoad?.();
-			});
-	}, [supabase, endComponentLoad]);
+		if (!isLoading) {
+			endComponentLoad?.();
+		}
+	}, [isLoading, endComponentLoad]);
 
-	const rand = useMemo(() => createDailyRandom(userId), [userId]);
+	const rand = useDailyRandom(userId);
 
 	const generateSequence = useMemo(() => {
 		const sequence: string[] = [];
@@ -100,7 +96,10 @@ export default function NBackPage() {
 		}
 
 		// Move to next stimulus
-		setTimeout(() => {
+		setTimeout(async () => {
+			const finalScore =
+				gameState.score +
+				(isTargetResponse === currentIsTarget ? 1 : 0);
 			if (
 				gameState.currentIndex >= gameState.sequence.length - 1 ||
 				gameState.lives <= 1
@@ -110,27 +109,27 @@ export default function NBackPage() {
 					...prev,
 					gameOver: true,
 					currentIndex: prev.currentIndex + 1,
-					message: `Game Over! Final Score: ${
-						prev.score +
-						(isTargetResponse === currentIsTarget ? 1 : 0)
-					}`,
+					message: `Game Over! Final Score: ${finalScore}`,
 				}));
 
 				// Track game end
-				trackGameEnd?.(
-					gameState.score +
-						(isTargetResponse === currentIsTarget ? 1 : 0)
-				);
+				trackGameEnd?.(finalScore);
 
 				// Save score
-				saveScore({
-					gameType: "n-back",
-					score:
-						gameState.score +
-						(isTargetResponse === currentIsTarget ? 1 : 0),
+				const success = await saveScore({
+					gameType: "n-back" as const,
+					score: finalScore,
 					timestamp: new Date().toISOString(),
 					userId: userId || undefined,
 				});
+				setGameState((prev) => ({
+					...prev,
+					message: `${finalScore} ${
+						success
+							? "– Score gespeichert"
+							: "– Score lokal, Sync später"
+					}`,
+				}));
 			} else {
 				setGameState((prev) => ({
 					...prev,

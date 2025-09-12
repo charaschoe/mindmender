@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { createDailyRandom, shuffleInPlace } from "@/lib/prng";
-import { getBrowserSupabase } from "@/lib/supabase/client";
+import { shuffleInPlace } from "@/lib/prng";
 import { saveScore } from "@/lib/scoring";
+import { useGameAuth } from "@/hooks/useGameAuth";
+import { useDailyRandom } from "@/hooks/useDailyRandom";
 import { trackComponentLoad, trackGamePerformance } from "@/lib/performance";
 import GlassCard from "@/components/GlassCard";
 
@@ -26,8 +27,7 @@ const symbols = [
 ]; // friendly, high-contrast emojis
 
 export default function MemoryMatchPage() {
-	const supabase = useMemo(() => getBrowserSupabase(), []);
-	const [userId, setUserId] = useState<string | null>(null);
+	const { userId, isLoading, error } = useGameAuth();
 
 	// Performance tracking
 	const endComponentLoad = trackComponentLoad("MemoryMatchGame");
@@ -35,15 +35,12 @@ export default function MemoryMatchPage() {
 	const trackGameEnd = trackGamePerformance("memory-match", "game_complete");
 
 	useEffect(() => {
-		supabase.auth
-			.getUser()
-			.then((res: { data: { user: { id: string } | null } }) => {
-				setUserId(res.data.user?.id ?? null);
-				endComponentLoad?.();
-			});
-	}, [supabase, endComponentLoad]);
+		if (!isLoading) {
+			endComponentLoad?.();
+		}
+	}, [isLoading, endComponentLoad]);
 
-	const rand = useMemo(() => createDailyRandom(userId), [userId]);
+	const rand = useDailyRandom(userId);
 
 	const deck = useMemo(() => {
 		const pairCount = 8; // 4x4 grid for accessibility
