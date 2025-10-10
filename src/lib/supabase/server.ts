@@ -5,7 +5,7 @@ export async function getServerSupabase() {
 	const cookieStore = await cookies();
 	const supabase = createServerClient(
 		process.env.NEXT_PUBLIC_SUPABASE_URL ?? "",
-		process.env.SUPABASE_SERVICE_ROLE_KEY ?? "",
+		process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "",
 		{
 			cookies: {
 				async get(name: string) {
@@ -16,10 +16,25 @@ export async function getServerSupabase() {
 					value: string,
 					options: Record<string, unknown>
 				) {
-					cookieStore.set({ name, value, ...options });
+					cookieStore.set({ 
+						name, 
+						value, 
+						...options,
+						httpOnly: true,
+						secure: process.env.NODE_ENV === 'production',
+						sameSite: 'lax'
+					});
 				},
 				async remove(name: string, options: Record<string, unknown>) {
-					cookieStore.set({ name, value: "", ...options, maxAge: 0 });
+					cookieStore.set({ 
+						name, 
+						value: "", 
+						...options, 
+						maxAge: 0,
+						httpOnly: true,
+						secure: process.env.NODE_ENV === 'production',
+						sameSite: 'lax'
+					});
 				},
 			},
 		}

@@ -3,6 +3,7 @@ import { getBrowserSupabase } from "@/lib/supabase/client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import GlassCard from "@/components/GlassCard";
+import { sanitizeHtml, isValidEmail, validatePassword } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -14,14 +15,41 @@ export default function SignUpPage() {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
+	// Use centralized sanitization
+	const sanitizeErrorMessage = sanitizeHtml;
+
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
 		setLoading(true);
 		setError(null);
+
+		// Enhanced client-side validation
+		if (!isValidEmail(email)) {
+			setError("Please enter a valid email address");
+			setLoading(false);
+			return;
+		}
+
+		const passwordValidation = validatePassword(password);
+		if (!passwordValidation.isValid) {
+			setError(passwordValidation.errors[0]);
+			setLoading(false);
+			return;
+		}
+
 		const { error } = await supabase.auth.signUp({ email, password });
 		setLoading(false);
 		if (error) {
-			setError(error.message);
+			// Provide more user-friendly error messages
+			let errorMessage = error.message;
+			if (error.message.includes("Email address") && error.message.includes("invalid")) {
+				errorMessage = "Please enter a valid email address (e.g., user@example.com)";
+			} else if (error.message.includes("Password")) {
+				errorMessage = "Password must be at least 8 characters and include uppercase, lowercase, and numbers";
+			} else if (error.message.includes("already registered")) {
+				errorMessage = "An account with this email already exists. Please sign in instead.";
+			}
+			setError(sanitizeErrorMessage(errorMessage));
 		} else {
 			router.push("/dashboard");
 		}
@@ -49,14 +77,17 @@ export default function SignUpPage() {
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 							required
+							autoComplete="email"
 						/>
 						<input
 							type="password"
 							className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/60 focus:outline-none focus:ring-2 focus:ring-white/30"
-							placeholder="Password"
+							placeholder="Password (min. 8 characters)"
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
 							required
+							minLength={8}
+							autoComplete="new-password"
 						/>
 					</div>
 

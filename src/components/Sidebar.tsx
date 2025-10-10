@@ -1,8 +1,10 @@
 "use client";
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useMemo } from "react";
+import { useRouter } from "next/navigation";
 import GlassCard from "./GlassCard";
 import { getUserStats } from "@/lib/scoring";
 import { getNotificationSettings } from "@/lib/notifications";
+import { getBrowserSupabase } from "@/lib/supabase/client";
 
 interface SidebarProps {
 	isOpen: boolean;
@@ -17,6 +19,8 @@ export default function Sidebar({
 }: SidebarProps) {
 	const sidebarRef = useRef<HTMLDivElement>(null);
 	const firstMenuItemRef = useRef<HTMLAnchorElement>(null);
+	const router = useRouter();
+	const supabase = useMemo(() => getBrowserSupabase(), []);
 
 	const menuItems = [
 		{ name: "Dashboard", href: "/dashboard", icon: "🏠" },
@@ -51,6 +55,13 @@ export default function Sidebar({
 
 	const userStats = getUserStats();
 	const notificationsEnabled = getNotificationSettings().enabled;
+
+	const handleLogout = async () => {
+		if (confirm('Are you sure you want to sign out?')) {
+			await supabase.auth.signOut();
+			router.push('/');
+		}
+	};
 
 	return (
 		<>
@@ -196,11 +207,7 @@ export default function Sidebar({
 									<span className="text-white/80 text-xs group-hover:text-white transition-colors">Settings</span>
 								</button>
 								<button
-									onClick={() => {
-										if (confirm('Are you sure you want to sign out?')) {
-											window.location.href = '/';
-										}
-									}}
+									onClick={handleLogout}
 									className="flex items-center justify-center space-x-2 px-3 py-2 bg-red-500/10 hover:bg-red-500/20 rounded-lg transition-colors group"
 									aria-label="Sign out"
 								>

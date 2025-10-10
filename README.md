@@ -71,6 +71,13 @@ A modern, accessible brain training web application that helps users improve the
     NEXT_PUBLIC_SUPABASE_ANON_KEY=your-supabase-anon-key
     ```
 
+    **Database Schema**: The project includes automatic database setup with:
+    - User profiles with XP and leveling system
+    - Game scores with automatic XP calculation
+    - Achievements system
+    - Social features (friends, challenges)
+    - Row Level Security (RLS) enabled for all tables
+
 4. **Run the development server**
 
     ```bash

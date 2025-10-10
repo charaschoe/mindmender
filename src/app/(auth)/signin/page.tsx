@@ -3,6 +3,7 @@ import { getBrowserSupabase } from "@/lib/supabase/client";
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import GlassCard from "@/components/GlassCard";
+import { sanitizeHtml, isValidEmail } from "@/lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -14,26 +15,26 @@ export default function SignInPage() {
 	const [loading, setLoading] = useState(false);
 	const [error, setError] = useState<string | null>(null);
 
-	// Sanitize error messages to prevent XSS
-	const sanitizeErrorMessage = (message: string): string => {
-		// Remove HTML tags
-		const withoutTags = message.replace(/<[^>]*>/g, '');
-		// Escape special characters
-		const escapeMap: { [key: string]: string } = {
-			'&': '&',
-			'<': '<',
-			'>': '>',
-			'"': '"',
-			"'": '&#x27;',
-			'/': '&#x2F;'
-		};
-		return withoutTags.replace(/[&<>"'/]/g, (char) => escapeMap[char]);
-	};
+	// Get redirect URL from query params
+	const redirectTo = typeof window !== 'undefined' 
+		? new URLSearchParams(window.location.search).get('redirectTo') 
+		: null;
+
+	// Use centralized sanitization
+	const sanitizeErrorMessage = sanitizeHtml;
 
 	async function handleSubmit(e: React.FormEvent) {
 		e.preventDefault();
 		setLoading(true);
 		setError(null);
+
+		// Basic email validation
+		if (!isValidEmail(email)) {
+			setError("Please enter a valid email address");
+			setLoading(false);
+			return;
+		}
+
 		const { error } = await supabase.auth.signInWithPassword({
 			email,
 			password,
@@ -42,7 +43,7 @@ export default function SignInPage() {
 		if (error) {
 			setError(sanitizeErrorMessage(error.message));
 		} else {
-			router.push("/dashboard");
+			router.push(redirectTo || "/dashboard");
 		}
 	}
 
@@ -68,6 +69,7 @@ export default function SignInPage() {
 							value={email}
 							onChange={(e) => setEmail(e.target.value)}
 							required
+							autoComplete="email"
 						/>
 						<input
 							type="password"
@@ -76,6 +78,7 @@ export default function SignInPage() {
 							value={password}
 							onChange={(e) => setPassword(e.target.value)}
 							required
+							autoComplete="current-password"
 						/>
 					</div>
 
